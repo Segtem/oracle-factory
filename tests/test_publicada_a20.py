@@ -3,6 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import oracle_factory
+
 from tools import docs_al_dia
 
 
@@ -18,7 +20,8 @@ class PublicadaA20(unittest.TestCase):
     # pb1: la publicación aparece en los textos y el historial sigue completo.
     def test_pb1_notas_nominan_publicacion_y_artefactos_verificados(self):
         notas = (ROOT / "NOTAS-DE-RELEASE.md").read_text(encoding="utf-8")
-        self.assertTrue(notas.startswith("# Sin publicar\n"))
+        # Mientras se prepara la versión siguiente, sus notas «en preparación» van arriba (como en entrega-a20).
+        self.assertTrue(notas.startswith(("# Sin publicar\n", f"# Oracle Factory {oracle_factory.__version__} (en preparación)\n")))
         self.assertIn(f"\n# Oracle Factory {VERSION}\n", notas)
         self.assertNotIn(f"{VERSION} (en preparación)", notas)
         a20 = notas.split(f"\n# Oracle Factory {VERSION}\n", 1)[1].split("\n# Oracle Factory ", 1)[0]
@@ -28,6 +31,7 @@ class PublicadaA20(unittest.TestCase):
         self.assertIn(WHEEL_SHA256, a20)
         self.assertIn(SDIST_SHA256, a20)
 
+    @unittest.skipUnless(oracle_factory.__version__ == "0.1.0a20", "el README de a20 publicada; en a21 el README describe la a21")
     def test_pb1_readme_guias_y_web_instalan_a20_sin_llamarla_candidata(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertTrue(readme.startswith(f"# Oracle Factory — {VERSION} (alpha)\n"))

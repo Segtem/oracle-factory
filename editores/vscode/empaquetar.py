@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
+FECHA = (2026, 1, 1, 0, 0, 0)
 ARCHIVOS = ("package.json", "extension.js", "modelo.js", "tablero.js", "liveshare.js")
 
 MANIFIESTO = """<?xml version="1.0" encoding="utf-8"?>
@@ -59,11 +60,17 @@ def empaquetar(salida: Path | None = None) -> Path:
         editor=_sin_xml(datos["publisher"]), titulo=_sin_xml(datos["displayName"]),
         descripcion=_sin_xml(datos["description"]))
 
-    with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("extension.vsixmanifest", manifiesto)
-        z.writestr("[Content_Types].xml", TIPOS)
+    # Reproducible: la misma extensión da los mismos bytes (fecha, permisos y sin compresión), así la guía puede publicar su SHA-256.
+    def entrada(nombre: str, datos: bytes) -> None:
+        info = zipfile.ZipInfo(nombre, date_time=FECHA)
+        info.compress_type, info.external_attr = zipfile.ZIP_STORED, 0o644 << 16  # sin comprimir: deflate depende del zlib
+        z.writestr(info, datos)
+
+    with zipfile.ZipFile(destino, "w") as z:
+        entrada("extension.vsixmanifest", manifiesto.encode("utf-8"))
+        entrada("[Content_Types].xml", TIPOS.encode("utf-8"))
         for archivo in ARCHIVOS:
-            z.write(AQUI / archivo, f"extension/{archivo}")
+            entrada(f"extension/{archivo}", (AQUI / archivo).read_bytes())
     return destino
 
 

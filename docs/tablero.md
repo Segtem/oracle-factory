@@ -7,16 +7,16 @@ el tablero escribe el comando, no lo ejecuta.
 ## Instalar la extensión
 
 Instalá primero Factory con la [guía de instalación](instalacion.md). El complemento de esta entrega está disponible como
-[VSIX de la release a20](https://github.com/Segtem/oracle-factory/releases/download/v0.1.0a20/oracle-factory-0.5.0.vsix),
-sin clonar el repositorio. Comprobá el SHA-256 indicado en la guía y elegí **Extensiones → … → Instalar desde VSIX…**
+[VSIX de la release a21](https://github.com/Segtem/oracle-factory/releases/download/v0.1.0a21/oracle-factory-0.6.0.vsix),
+sin clonar el repositorio. Su SHA-256 es `0e40bab58d4ebde7c72d5769f17f120f2a4a0154db804e0c32d3184fc2d3d37a` (el mismo que dice la guía de instalación); elegí **Extensiones → … → Instalar desde VSIX…**
 en VS Code, o ejecutá desde la carpeta de descarga:
 
 ```bash
-code --install-extension oracle-factory-0.5.0.vsix
+code --install-extension oracle-factory-0.6.0.vsix
 code --list-extensions --show-versions
 ```
 
-La lista debe contener `cs50-taller.oracle-factory@0.5.0`. El archivo instalado manualmente se actualiza instalando
+La lista debe contener `cs50-taller.oracle-factory@0.6.0`. El archivo instalado manualmente se actualiza instalando
 otro VSIX cuando salga una nueva versión; no recibe actualizaciones automáticas del Marketplace.
 
 Usa `.venv/bin/oracle-factory` del proyecto si existe, si no `oracle-factory` del `PATH`; la configuración de usuario

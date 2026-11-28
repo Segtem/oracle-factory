@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import oracle_factory
 import zipfile
 
 from tools import docs_al_dia
@@ -18,6 +20,7 @@ VSIX = "oracle-factory-0.5.0.vsix"
 ASSET = f"https://github.com/Segtem/oracle-factory/releases/download/v{VERSION}/{VSIX}"
 
 
+@unittest.skipUnless(oracle_factory.__version__ == "0.1.0a20", "la instalación y la VSIX 0.5.0 de a20; la a21 trae la VSIX 0.6.0 y su prueba (test_entrega_a21)")
 class InstalacionVscodeA20(unittest.TestCase):
     def test_iv1_guia_instala_kit_y_cli_sin_pisar_comandos(self):
         guia = (ROOT / "docs/instalacion.md").read_text(encoding="utf-8")
