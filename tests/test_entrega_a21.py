@@ -157,14 +157,18 @@ class EntregaA21(unittest.TestCase):
     def test_eb5_la_vsix_es_reproducible(self):
         import subprocess
         import sys
+        import os
+        import shutil
         with tempfile.TemporaryDirectory() as tmp:
+            copia = Path(tmp) / "vscode"  # sobre una copia: la prueba no toca el checkout
+            shutil.copytree(ROOT / "editores/vscode", copia, ignore=shutil.ignore_patterns("*.vsix"))
             hashes = set()
             for i in (1, 2):
                 destino = Path(tmp) / f"{i}.vsix"
-                subprocess.run([sys.executable, str(ROOT / "editores/vscode/empaquetar.py"), "--salida", str(destino)], check=True,
-                               capture_output=True)
+                subprocess.run([sys.executable, str(copia / "empaquetar.py"), "--salida", str(destino)], check=True, capture_output=True)
                 hashes.add(probador().sha256(destino))
-                (ROOT / "editores/vscode/extension.js").touch()  # otra fecha de modificación no cambia los bytes
+                os.utime(copia / "extension.js", (1, 1))  # otra fecha de modificación no cambia los bytes
+            hashes.add(probador().armar_vsix(Path(tmp))["sha256"])  # la del checkout es la misma
         self.assertEqual(len(hashes), 1)
 
     def test_eb5_una_guia_con_otra_vsix_se_nombra(self):
