@@ -178,9 +178,17 @@ def cambio_del_checkout(producto: Path, registros: Path) -> tuple[str | None, st
     principal = next((r for r in (origen, "main", "master") if r and _git(producto, "rev-parse", "--verify", "-q", r)), None)
     if not rama or rama == principal:  # sin commits no hay rama; la principal no es de un cambio
         return None, None
-    # Sin rama principal conocida (otro nombre y sin origin/HEAD) no se distingue la rama propia: no se usan los trailers.
-    trailers = _git(producto, "log", "--first-parent", "--format=%(trailers:key=Cambio,valueonly,separator=%x20)",
-                    f"{principal}..HEAD") or "" if principal else ""
+    # La rama propia: desde la principal; sin principal conocida (otro nombre y sin origin/HEAD), en una rama tarea/… son los
+    # commits que no alcanza ninguna otra rama local; en otra rama no se distingue y no se usan los trailers.
+    formato = "--format=%(trailers:key=Cambio,valueonly,separator=%x20)"
+    if principal:
+        trailers = _git(producto, "log", "--first-parent", formato, f"{principal}..HEAD") or ""
+    elif rama.startswith("tarea/"):
+        otras = [r for r in (_git(producto, "for-each-ref", "--format=%(refname)", "refs/heads") or "").splitlines()
+                 if r != f"refs/heads/{rama}"]
+        trailers = _git(producto, "log", "--first-parent", formato, "HEAD", "--not", *otras) or ""
+    else:
+        trailers = ""
     for linea in trailers.splitlines():
         for ident in linea.split():
             if ident in existentes:

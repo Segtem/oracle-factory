@@ -87,6 +87,10 @@ class CambioCw1(Base):
         self.assertEqual(self.cambio(), (None, None))
         self.git_en(self.producto, 'checkout', '-q', '-b', 'tarea/vs')
         self.assertEqual(self.cambio(), (self.vs, 'rama'))
+        # Segunda vuelta de codex: en una rama tarea/… los commits que no alcanza ninguna otra rama son propios, y su trailer vale.
+        self.git_en(self.producto, 'checkout', '-q', '-b', 'tarea/otra-cosa', 'trunk')
+        self.commit(f'Lo del otro\n\nCambio: {self.otro}')
+        self.assertEqual(self.cambio(), (self.otro, 'trailer'))
 
 
 if __name__ == '__main__':
