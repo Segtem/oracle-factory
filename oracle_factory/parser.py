@@ -93,6 +93,8 @@ def construir_parser() -> argparse.ArgumentParser:
     q.add_argument('--cambios', action='store_true', help='elegir los destinos con cambios dentro de su alcance desde su última versión desplegada (no se combina con --destino)')
     q = sub.add_parser('trailer', help='(lo llama el hook prepare-commit-msg) agregar «Cambio: ID» al mensaje de un commit')
     q.add_argument('archivo'); q.add_argument('fuente', nargs='*')
+    p = sub.add_parser('revisores', help='los revisores del proyecto, sin su comando, para otra interfaz (sólo lectura; también con --agente)')
+    p.add_argument('--json', action='store_true', required=True, help='imprimir el objeto JSON (esquema oracle-factory.revisores/1)')
     p = sub.add_parser('tablero', help='el tablero de comando: cada cambio abierto con su línea de tiempo, hallazgos y métricas')
     p.add_argument('--json', action='store_true', required=True, help='el tablero en JSON (lo lee la extensión de VS Code)')
     q = sub.add_parser('resumen', help='escribir .factory/resumen.md: lo vigente, los cambios abiertos, riesgos aceptados y límites')

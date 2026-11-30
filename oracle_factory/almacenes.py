@@ -170,7 +170,7 @@ ESQUEMA_PROYECTO = "oracle-factory.proyecto/1"
 def proyecto(cli) -> int:
     """`proyecto --json`: si la carpeta de `cli.ROOT` es de Factory y dónde están sus registros, para que una interfaz (el tablero de
     VS Code, Factory Code, el plugin de Orca) no lo adivine buscando archivos. Sólo lee."""
-    from . import resumen, tablero, version
+    from . import resumen, revisores, tablero, version
     dir_ = cli.estructura.DIR
     registro = lambda c: (c / dir_).is_dir() and not (c / dir_).is_symlink()  # como raiz_del_proyecto: un enlace no es un marcador
     propios = registro(cli.ROOT)
@@ -190,7 +190,8 @@ def proyecto(cli) -> int:
     print(json.dumps({"esquema": ESQUEMA_PROYECTO, "factory": registros is not None, "producto": str(producto) if producto else None,
                       "registros": registros, "almacen": almacen, "problema": problema,
                       "version": version.version_completa(),
-                      "contratos": {"proyecto": ESQUEMA_PROYECTO, "tablero": tablero.ESQUEMA, "resumen": resumen.ESQUEMA}},
+                      "contratos": {"proyecto": ESQUEMA_PROYECTO, "tablero": tablero.ESQUEMA, "resumen": resumen.ESQUEMA,
+                                    "revisores": revisores.ESQUEMA}},
                      ensure_ascii=False))
     return 0
 

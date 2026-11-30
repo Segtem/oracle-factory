@@ -60,6 +60,12 @@ proyecto declara sus revisores en `.factory/config.json` (el comando, el proveed
 pedido, lanza al revisor, valida su informe con Clue y lo guarda en el candidato. Se pueden lanzar varios a la vez. El
 revisor no decide: lo que trae se decide en `revisar`. Ver [revisión guiada](revision-guiada.md).
 
+Un revisor puede declarar además su `esfuerzo` (una palabra en minúsculas, por ejemplo `low`, `medium`, `high` o `xhigh`),
+que le llega por el marcador `{esfuerzo}` de su comando, por ejemplo `"comando": ["env", "CODEX_EFFORT={esfuerzo}",
+"ask-codex", "{pedido}", "{carpeta}"]`. `oracle-factory revisores --json` lista los revisores con su proveedor, modelo,
+esfuerzo, tope y rol, sin el comando, para otra interfaz (esquema `oracle-factory.revisores/1`, declarado en los
+`contratos` de `proyecto --json`).
+
 ## Con un modelo local
 
 Factory no necesita un agente comercial: cualquier agente que corra comandos puede trabajar con Factory siguiendo la guía
