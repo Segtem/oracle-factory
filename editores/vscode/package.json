@@ -3,7 +3,7 @@
     "displayName": "Oracle Factory",
     "description": "Los cambios abiertos de Factory, sus requisitos y artefactos, y el próximo paso en la terminal",
     "publisher": "cs50-taller",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "engines": {
         "vscode": "^1.75.0"
     },
@@ -18,15 +18,17 @@
         "untrustedWorkspaces": {
             "supported": "limited",
             "description": "Sin confianza, Factory no corre su CLI (.venv/bin/oracle-factory): sólo avisa que el proyecto usa Factory y ofrece confiar en la carpeta.",
-            "restrictedConfigurations": ["factory.comando"]
+            "restrictedConfigurations": [
+                "factory.comando"
+            ]
         }
     },
     "contributes": {
         "views": {
-            "explorer": [
+            "factory": [
                 {
                     "id": "factory.cambios",
-                    "name": "Factory"
+                    "name": "Cambios"
                 }
             ]
         },
@@ -59,6 +61,12 @@
                 "title": "Preguntar al proyecto",
                 "category": "Factory",
                 "icon": "$(question)"
+            },
+            {
+                "command": "factory.cambio.abrir",
+                "title": "Abrir el cambio",
+                "category": "Factory",
+                "icon": "$(go-to-file)"
             }
         ],
         "menus": {
@@ -84,11 +92,20 @@
                     "command": "factory.escribirPaso",
                     "when": "view == factory.cambios && viewItem == paso",
                     "group": "inline"
+                },
+                {
+                    "command": "factory.cambio.abrir",
+                    "when": "view == factory.cambios && viewItem == cambio",
+                    "group": "navigation"
                 }
             ],
             "commandPalette": [
                 {
                     "command": "factory.escribirPaso",
+                    "when": "false"
+                },
+                {
+                    "command": "factory.cambio.abrir",
                     "when": "false"
                 }
             ],
@@ -115,6 +132,15 @@
                     "description": "Cuánto espera, como máximo, la terminal Factory recién abierta a que su shell esté listo antes de que el tablero escriba un comando. 0: no espera."
                 }
             }
+        },
+        "viewsContainers": {
+            "activitybar": [
+                {
+                    "id": "factory",
+                    "title": "Factory",
+                    "icon": "factory.svg"
+                }
+            ]
         }
     }
 }

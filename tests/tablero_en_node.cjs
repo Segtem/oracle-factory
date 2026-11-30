@@ -10,6 +10,7 @@ const mensajes = JSON.parse(mensajesJson || '[]');
 
 const terminal = [], historia = [], abiertos = [], diffs = [], documentos = [], errores = [], comandos = {}, vigias = [];
 let panel = null, pintadas = 0;
+const paneles = [];  // cada editor que se creó: su tipo, su título y su html
 // SIN_CONFIANZA=1: la carpeta no es de confianza (modo restringido); CONFIAR=1: después la persona confía. `procesos`: cada proceso
 // que la extensión lanzó (child_process), para comprobar que sin confianza no corre ninguno.
 const procesos = [];
@@ -59,15 +60,17 @@ const vscode = {
             if (doc.contenido !== undefined) { documentos.push(doc.contenido); return diffs.push({lenguaje: doc.lenguaje, primera: doc.contenido.split('\n')[0]}); }
             abiertos.push({archivo: path.relative(proyecto, doc.uri.fsPath), linea: opciones.selection.start.line + 1});
         },
-        createWebviewPanel: () => {
+        createWebviewPanel: (tipo, titulo) => {
             let html = '', recibir = null;
-            panel = {
+            const nuevo = {tipo, title: titulo,
                 webview: {cspSource: 'vscode-resource:', onDidReceiveMessage: f => { recibir = f; return nada(); },
                           get html() { return html; }, set html(h) { html = h; pintadas++; historia.push(h); }},
                 onDidDispose: nada, reveal() {},
                 recibir: m => recibir(m),
             };
-            return panel;
+            paneles.push(nuevo);
+            if (!panel) panel = nuevo;  // el primero es el tablero
+            return nuevo;
         },
     },
     commands: {registerCommand: (id, f) => { comandos[id] = f; return nada(); },
@@ -82,6 +85,9 @@ Module.prototype.require = function (nombre) { return nombre === 'vscode' ? vsco
     require(path.resolve(extension, 'extension.js')).activate({subscriptions: []});
     await comandos['factory.tablero']();
     if (process.env.COMANDO) await comandos[process.env.COMANDO]();  // un comando de la paleta, además del tablero
+    // CAMBIOS='["ID", {"cambio": "ID"}, …]': abre cada cambio en su editor con factory.cambio.abrir (uno vacío, sin argumento;
+    // un objeto, como lo pasa el menú contextual de la vista).
+    for (const id of JSON.parse(process.env.CAMBIOS || '[]')) await comandos['factory.cambio.abrir'](id || undefined);
     const html = panel.webview.html;
     const procesosAntesDeConfiar = procesos.length;
     let htmlConfiado;
@@ -109,5 +115,5 @@ Module.prototype.require = function (nombre) { return nombre === 'vscode' ? vsco
     const antes = pintadas;
     for (const v of vigias) for (const f of v.cambios) f();
     for (let i = 0; i < 100 && pintadas === antes; i++) await new Promise(r => setTimeout(r, 50));
-    process.stdout.write(JSON.stringify({html, htmlConfiado, procesos, procesosAntesDeConfiar, ejecutados, htmlDespues: panel.webview.html, abiertos, diffs, documentos, errores, terminal, pintadas, historia, vigilados: vigias.map(v => ({glob: v.glob, avisan: v.cambios.length}))}));
+    process.stdout.write(JSON.stringify({html, htmlConfiado, paneles: paneles.map(p => ({tipo: p.tipo, titulo: p.title, html: p.webview.html})), procesos, procesosAntesDeConfiar, ejecutados, htmlDespues: panel.webview.html, abiertos, diffs, documentos, errores, terminal, pintadas, historia, vigilados: vigias.map(v => ({glob: v.glob, avisan: v.cambios.length}))}));
 })().catch(e => { console.error(e); process.exit(1); });

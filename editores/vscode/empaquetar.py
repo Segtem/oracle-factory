@@ -16,7 +16,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 FECHA = (2026, 1, 1, 0, 0, 0)
-ARCHIVOS = ("package.json", "extension.js", "modelo.js", "tablero.js", "liveshare.js")
+ARCHIVOS = ("package.json", "extension.js", "modelo.js", "tablero.js", "liveshare.js", "factory.svg")
 
 MANIFIESTO = """<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">

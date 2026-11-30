@@ -121,6 +121,10 @@ class Vista {
         item.tooltip = nodo.tooltip;
         if (nodo.icono) item.iconPath = new vscode.ThemeIcon(nodo.icono);
         if (nodo.comando) item.contextValue = 'paso';
+        else if (nodo.cambio) {
+            item.contextValue = 'cambio';  // «Abrir el cambio» en su menú contextual
+            item.cambio = nodo.cambio;  // el menú pasa el elemento; si pasara el TreeItem, también lleva el ID
+        }
         if (nodo.abrir) item.command = {command: 'vscode.open', title: 'Abrir',
                                         arguments: [vscode.Uri.file(path.resolve(carpeta(), nodo.abrir))]};
         else if (nodo.mostrar) item.command = {command: 'revealInExplorer', title: 'Mostrar en el explorador',
@@ -380,6 +384,42 @@ async function mensajeDelTablero(m) {
     }
 }
 
+// Un cambio solo en su propio editor (factory.cambio.abrir): Factory Code lo puede mover a otra ventana. Un editor por cambio.
+const editoresDeCambio = new Map();
+function abrirCambio(arg) {
+    const id = typeof arg === 'string' ? arg : (arg && arg.cambio) || '';  // desde la paleta o el código, o desde la vista
+    let editor = editoresDeCambio.get(id);
+    if (editor) editor.reveal();
+    else {
+        editor = vscode.window.createWebviewPanel('factory.cambio', `Factory: ${id || 'cambio'}`, vscode.ViewColumn.One,
+                                                  {enableScripts: true, retainContextWhenHidden: true});
+        editor.webview.onDidReceiveMessage(mensajeDelTablero);
+        editor.onDidDispose(() => editoresDeCambio.delete(id));
+        editoresDeCambio.set(id, editor);
+    }
+    return pintarCambio(id, editor);
+}
+
+async function pintarCambio(id, editor) {
+    const nonce = crypto.randomBytes(16).toString('base64');
+    let html;
+    if (!confiable()) {
+        html = indicio(carpeta()) ? tablero.restringido(RESTRINGIDO, {nonce})
+                                  : tablero.error('Esta carpeta no es un proyecto de Factory (no tiene .factory/).', {nonce});
+    } else {
+        try {
+            const datos = await datosLocales();
+            const c = (datos.cambios || []).find(x => x.id === id);
+            if (c) editor.title = `Factory: ${c.titulo}`;
+            html = c ? tablero.html({...datos, cambios: [c]}, {nonce, cspSource: editor.webview.cspSource, solo: true})
+                     : tablero.error(`No encuentro el cambio ${id || '(sin ID)'} entre los cambios abiertos.`, {nonce});
+        } catch (e) {
+            html = tablero.error(`Factory falló: ${e.message.trim().split('\n').pop()}`, {nonce});
+        }
+    }
+    editor.webview.html = html;
+}
+
 function abrirTablero() {
     if (panel) { panel.reveal(); return pintarTablero(); }
     panel = vscode.window.createWebviewPanel('factory.tablero', 'Tablero de Factory', vscode.ViewColumn.One,
@@ -435,6 +475,7 @@ function activate(context) {
         vscode.commands.registerCommand('factory.refrescar', () => { conexiones.clear(); vista.refrescar(); }),
         vscode.commands.registerCommand('factory.escribirPaso', escribirPaso),
         vscode.commands.registerCommand('factory.tablero', abrirTablero),
+        vscode.commands.registerCommand('factory.cambio.abrir', abrirCambio),
         vscode.commands.registerCommand('factory.porQue', porQue),
         vscode.commands.registerCommand('factory.preguntar', preguntar),
         vigiaDespliegues, vigiaDespliegues.onDidChange(despliegue), vigiaDespliegues.onDidCreate(despliegue),
@@ -462,6 +503,7 @@ function activate(context) {
     function refrescar() {
         vista.refrescar();
         pintarTablero();
+        for (const [id, editor] of editoresDeCambio) pintarCambio(id, editor);
         sesion.avisarCambio();  // los invitados piden el tablero otra vez
     }
 }
