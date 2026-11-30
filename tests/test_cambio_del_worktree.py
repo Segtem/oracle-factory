@@ -81,6 +81,12 @@ class CambioCw1(Base):
         propio = self.base / 'propio'
         (propio / '.factory').mkdir(parents=True)  # registros sin Git
         self.assertEqual(self.cambio(propio), (None, None))
+        # CW1-001 de codex: una rama principal con otro nombre (trunk) y sin origin/HEAD no se puede distinguir de la propia: no
+        # se usan los trailers, sólo la rama tarea/<sufijo>.
+        self.git_en(self.producto, 'branch', '-m', 'master', 'trunk')
+        self.assertEqual(self.cambio(), (None, None))
+        self.git_en(self.producto, 'checkout', '-q', '-b', 'tarea/vs')
+        self.assertEqual(self.cambio(), (self.vs, 'rama'))
 
 
 if __name__ == '__main__':
