@@ -49,7 +49,8 @@ servidor sigue atendiendo.
 Factory es la CLI: el tablero de VS Code, Factory Code y el plugin de Orca la corren y leen su JSON. Para saber si una carpeta es de
 Factory, una interfaz pregunta `oracle-factory proyecto --json` en vez de buscar `.factory/` u `.oracle-factory-almacen`: dice
 `factory` (si hay registros), `producto`, `registros` (la carpeta con `.factory/`: el producto o su almacén), `almacen`, `problema`
-(por qué no, si hay un indicio), `version` de la CLI que contesta y `contratos` (el `esquema` de `proyecto`, `tablero` y `resumen`).
+(por qué no, si hay un indicio), `cambio` y `cambio_por` (el cambio del checkout: por el trailer `Cambio:` de la rama propia o, sin
+commits todavía, por la rama `tarea/<sufijo>`; `null` en la rama principal), `version` de la CLI que contesta y `contratos` (el `esquema` de `proyecto`, `tablero` y `resumen`).
 Sólo lee, también con `--agente`. Así un proyecto hecho desde una interfaz se ve igual desde otra.
 
 ## Revisores independientes
