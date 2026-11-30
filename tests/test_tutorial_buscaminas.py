@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import oracle_factory
 from unittest.mock import patch
 
 
@@ -33,7 +35,7 @@ class TutorialBuscaminas(unittest.TestCase):
         self.assertIn("--agente NOMBRE", texto)
         self.assertIn("review.md", texto)
         self.assertIn("sin clonar", texto.lower())
-        self.assertIn("0.1.0a20", texto)
+        self.assertIn(oracle_factory.__version__, texto)
 
     def test_tb1_guia_explica_que_repetir_si_cambia_el_candidato(self):
         texto = GUIA.read_text(encoding="utf-8")

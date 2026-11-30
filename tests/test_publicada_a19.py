@@ -5,6 +5,8 @@ import shutil
 import tempfile
 import unittest
 
+import oracle_factory
+
 from tools import docs_al_dia
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +45,7 @@ class PublicadaA19(unittest.TestCase):
             self.assertIsNone(docs_al_dia.patron_preparacion(V).search(texto), nombre)
         self.assertEqual(divergencias(ROOT), [])
 
+    @unittest.skipUnless(oracle_factory.__version__ == "0.1.0a20", "en a21 el README nombra a20 como la anterior; a19 sigue en NOTAS")
     def test_pa1_el_historial_conserva_la_publicacion_de_a19(self):
         # La versión de instalación vigente es a20; a19 permanece como publicada en el historial.
         self.assertIn(f"La versión publicada anterior es [{V}]", (ROOT / "README.md").read_text(encoding="utf-8"))

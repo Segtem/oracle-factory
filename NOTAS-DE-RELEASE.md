@@ -1,6 +1,24 @@
-# Sin publicar
+# Oracle Factory 0.1.0a21 (en preparación)
 
-Todavía no hay cambios anotados para la próxima versión.
+La 0.1.0a21 reúne lo integrado en `main` desde la 0.1.0a20: los arreglos de la cuarta auditoría y dos piezas para que
+cualquier interfaz (el tablero de VS Code, Factory Code, el plugin de Orca) trabaje sobre el mismo núcleo.
+
+- **Las decisiones que pide la fase están y las tomó quien podía (A4-01).** `verificar`, `estado`, `juzgar` y `cerrar` nombran
+  una decisión que falta (la spec, las medidas de un requisito, la revisión con `aprobar`, el cierre o el abandono), una cuyo
+  `tipo_actor` falta o es de un agente donde el modo no lo deja, y cada creación o cambio de modo que no cuenta. El modo sale
+  de la historia del cambio, en orden desde su creación. Sin «exigir» el registro sigue siendo editable entero: las firmas son
+  lo que lo protege.
+- **Los ejemplos producen evidencia (A4-02).** El tutorial de Buscaminas y los tres ejemplos cortos declaran el sensor con
+  `{salida}/hechos.json` y su `oracle.json`; una prueba recorre cada guía hasta el juicio, en verde y con una regresión en rojo.
+- **Un valor interno roto se nombra (A4-03).** Una medida, una propuesta o un tipo que no tiene la forma esperada deja el
+  registro como ilegible, con el campo nombrado, en vez de tirar `estado` y `verificar` con un traceback.
+- **`oracle-factory proyecto --json`.** Dice a una interfaz si la carpeta es de Factory, su producto, dónde están sus registros
+  (el producto o su almacén), por qué no si hay un indicio, la versión de la CLI que contesta y los esquemas que habla.
+- **El tablero en modo restringido.** En una carpeta que VS Code no considera de confianza, la extensión no corre nada: avisa
+  que el proyecto usa Factory y ofrece confiar en la carpeta; al confiar, se carga sin reabrir. Con confianza, los registros
+  los dice `proyecto --json`, y una CLI vieja o con otro contrato se nombra con su versión.
+- **La descripción del paquete instala su versión (A4-04).** El README —la descripción que muestra PyPI— y `docs/` piden
+  instalar la versión del propio paquete; el probador de a21 lee la descripción del wheel construido y falla si pide otra.
 
 # Oracle Factory 0.1.0a20
 

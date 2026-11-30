@@ -1,8 +1,8 @@
-# Buscaminas desde cero con Factory 0.1.0a20
+# Buscaminas desde cero con Factory 0.1.0a21
 
 Vas a construir un Buscaminas de terminal de 5 × 5 desde una carpeta vacía, sin clonar Factory. El tablero tiene cinco minas fijas: así podés conocer el resultado esperado antes de escribir código. Al terminar tendrás un juego ejecutable, pruebas, hechos del sensor, una revisión y un cambio cerrado por Factory. No hace falta contratar un revisor de IA.
 
-Este recorrido se comprobó en Linux con Python 3.13 y Factory 0.1.0a20. Usá una terminal con Git y Python 3.11 o posterior. Los comandos `oracle-factory` de este tutorial los ejecuta **una persona**; si trabaja un agente, debe poner `--agente NOMBRE` después de `oracle-factory`. Un agente puede preparar y proponer, pero en el modo `confirmacion` la persona aprueba spec, medidas y revisión, y cierra.
+Este recorrido se comprobó en Linux con Python 3.13 y Factory 0.1.0a21. Usá una terminal con Git y Python 3.11 o posterior. Los comandos `oracle-factory` de este tutorial los ejecuta **una persona**; si trabaja un agente, debe poner `--agente NOMBRE` después de `oracle-factory`. Un agente puede preparar y proponer, pero en el modo `confirmacion` la persona aprueba spec, medidas y revisión, y cierra.
 
 | Momento | Qué aporta Factory |
 | --- | --- |
@@ -17,7 +17,7 @@ Seguí la [guía de instalación](instalacion.md) si necesitás instalar `uv` o 
 
 ```bash
 uv python install 3.13
-uv tool install --python 3.13 oracle-factory==0.1.0a20
+uv tool install --python 3.13 oracle-factory==0.1.0a21
 uv tool update-shell
 oracle-factory --version
 ```

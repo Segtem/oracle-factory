@@ -1,5 +1,6 @@
 """La documentación contra la CLI: cada subcomando está documentado, ningún texto nombra uno que no existe y la versión
-de Factory que se nombra es la de pyproject.toml o, mientras ésta se prepara, la última publicada.
+de Factory que se nombra es la de pyproject.toml o, mientras ésta se prepara, la última publicada. Lo que viaja en el
+paquete (el README y docs/) instala siempre la versión del paquete.
 
     python tools/docs_al_dia.py [--raiz CARPETA]
 
@@ -121,8 +122,28 @@ def publicacion_prematura(raiz: Path, version: str, todo: dict[str, str]) -> lis
             for nombre, texto in todo.items() if afirma.search(texto)]
 
 
+def del_paquete(nombre: str) -> bool:
+    """Lo que viaja dentro del paquete: el README (la descripción que muestra PyPI) y docs/."""
+    return nombre == "README.md" or nombre.startswith("docs/")
+
+
+INSTALA_FACTORY = re.compile(
+    r"(?:uv\s+tool\s+install|(?:python\s+-m\s+)?pip(?:3|x)?\s+install|instal(?:a|á|ar))\b[^\n]{0,160}oracle-factory==("
+    + NUMERO + r")(?!\w)", re.I)
+
+
+def instalacion_de_otra_version(version: str, todo: dict[str, str]) -> list[str]:
+    """Lo que viaja en el paquete instala la versión del propio paquete, aunque todavía se prepare: el README de 0.1.0a20 pedía
+    instalar 0.1.0a19 y eso quedó en su página de PyPI (A4-04 de la cuarta auditoría)."""
+    return [f"{nombre}: indica instalar oracle-factory=={m[1]}, pero el paquete es la {version} (y este texto viaja en él)"
+            for nombre, texto in todo.items() if del_paquete(nombre)
+            for m in INSTALA_FACTORY.finditer(sin_notas_de_version(texto, nombre)) if m[1] != version]
+
+
 def instalacion_prematura(raiz: Path, version: str, todo: dict[str, str]) -> list[str]:
-    """Los comandos y las instrucciones de instalación deben usar la última versión publicada mientras ésta se prepara."""
+    """Fuera del paquete (la web, que se publica desde main antes que el paquete, y las notas), los comandos de instalación usan
+    la última versión publicada mientras ésta se prepara."""
+    todo = {n: t for n, t in todo.items() if not del_paquete(n)}
     notas = raiz / "NOTAS-DE-RELEASE.md"
     if not notas.is_file() or f"# Oracle Factory {version} (en preparación)" not in notas.read_text(encoding="utf-8"):
         return []
@@ -183,6 +204,7 @@ def problemas(raiz: Path = ROOT) -> list[str]:
     textos_publicacion = {**todo, notas.name: notas.read_text(encoding="utf-8")} if notas.is_file() else todo
     salida += publicacion_prematura(raiz, version, textos_publicacion)
     salida += instalacion_prematura(raiz, version, textos_publicacion)
+    salida += instalacion_de_otra_version(version, todo)
     for admitida in admitidas:
         salida += preparacion_olvidada(raiz, admitida, textos_publicacion)
     documentado = " ".join(t for n, t in todo.items() if n == "README.md" or n.startswith("docs/"))

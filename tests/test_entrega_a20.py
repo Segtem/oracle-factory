@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
+import oracle_factory
 from tools import docs_al_dia
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +21,7 @@ def probador():
     return importlib.import_module("tools.probar_entrega_a20")
 
 
+@unittest.skipUnless(oracle_factory.__version__ == "0.1.0a20", "prueba de la candidata a20; la a21 tiene la suya, y en a21 el README instala la versión del paquete (A4-04)")
 class EntregaA20(unittest.TestCase):
     _entrega = None
 
