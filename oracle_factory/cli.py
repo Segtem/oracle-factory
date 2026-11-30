@@ -1297,7 +1297,7 @@ def marcar_archivado(estado: dict, capacidad: str, spec: str, forma: str) -> Non
     evento(estado, "archivado", forma=forma, capacidad=capacidad, spec=spec)
 
 
-SOLO_LECTURA = {"estado", "donde", "log", "tablero", "por-que", "kb", "resumen", "listar", "ruta", "buscar", "trazabilidad",
+SOLO_LECTURA = {"estado", "donde", "log", "tablero", "revisores", "por-que", "kb", "resumen", "listar", "ruta", "buscar", "trazabilidad",
                "trailer", "hooks", "init", "ejemplo", "preguntar", "unir-registro", "unir-generado", "rehacer-generado",
                "agentes", "puerta", "skill", "destinos", "desplegar", "verificar"}  # agentes escribe AGENTS.md y skill --instalar un archivo del proyecto, no el registro: no hay kb que refrescar
 
@@ -1579,6 +1579,7 @@ def _main(argv: list[str] | None = None) -> int:
         elif args.comando == "decidir-union": decidir_union(args.id, args.campo, args.cual)
         elif args.comando == "trailer": poner_trailer(args.archivo)
         elif args.comando == "tablero": imprimir_json(tablero_mod.armar(sys.modules[__name__]))
+        elif args.comando == "revisores": imprimir_json(revisores_mod.lista(config_proyecto().get("revisores") or {}))
         elif args.comando == "resumen" and args.json:
             if args.verificar or args.salida or args.ver:
                 raise FactoryError("--json no se combina con --verificar, --salida ni --ver")

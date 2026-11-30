@@ -16,7 +16,9 @@ import subprocess
 EJEMPLO = ('"revisores": {"codex": {"comando": ["ask-codex", "{pedido}", "{carpeta}", "{registro}"], '
            '"proveedor": "codex", "modelo": "gpt-6-luna", "tope_minutos": 90}}')
 SEGUNDOS_POR_MINUTO = 60  # las pruebas lo achican para no esperar minutos
-MARCADORES = ('{pedido}', '{pedido_archivo}', '{carpeta}', '{informe}', '{registro}', '{paquete}', '{checkout}')
+MARCADORES = ('{pedido}', '{pedido_archivo}', '{carpeta}', '{informe}', '{registro}', '{paquete}', '{checkout}', '{esfuerzo}')
+REQUERIDOS = {'comando', 'proveedor', 'modelo', 'tope_minutos'}
+ESQUEMA = 'oracle-factory.revisores/1'
 
 
 class RevisorInvalido(ValueError):
@@ -30,8 +32,8 @@ def validar_config(revisores) -> dict:
     for nombre, r in revisores.items():
         if not re.fullmatch(r'[a-z][a-z0-9-]{0,39}', nombre):  # va en nombres de archivo y de carpeta
             raise RevisorInvalido(f'revisor {nombre!r}: el nombre es minúsculas, dígitos y guiones, de hasta 40 caracteres')
-        if not isinstance(r, dict) or set(r) != {'comando', 'proveedor', 'modelo', 'tope_minutos'}:
-            raise RevisorInvalido(f'revisor {nombre}: se requieren exactamente comando, proveedor, modelo y tope_minutos')
+        if not isinstance(r, dict) or not REQUERIDOS <= set(r) <= REQUERIDOS | {'esfuerzo'}:
+            raise RevisorInvalido(f'revisor {nombre}: se requieren comando, proveedor, modelo y tope_minutos, y se admite esfuerzo')
         if not (isinstance(r['comando'], list) and r['comando'] and all(isinstance(a, str) and a for a in r['comando'])):
             raise RevisorInvalido(f'revisor {nombre}: comando debe ser una lista no vacía de argumentos')
         # Una llave que queda después de sacar los marcadores conocidos es un error de tipeo (las llaves literales no se admiten).
@@ -43,7 +45,18 @@ def validar_config(revisores) -> dict:
             raise RevisorInvalido(f'revisor {nombre}: proveedor y modelo son textos')
         if type(r['tope_minutos']) is not int or not 0 < r['tope_minutos'] <= 24 * 60:
             raise RevisorInvalido(f'revisor {nombre}: tope_minutos es un entero entre 1 y 1440')
+        if 'esfuerzo' in r and not (isinstance(r['esfuerzo'], str) and re.fullmatch('[a-z]+', r['esfuerzo'])):
+            raise RevisorInvalido(f'revisor {nombre}: esfuerzo es una palabra en minúsculas (por ejemplo low, medium, high o xhigh)')
+        if 'esfuerzo' not in r and any('{esfuerzo}' in a for a in r['comando']):
+            raise RevisorInvalido(f'revisor {nombre}: el comando usa {{esfuerzo}} y el revisor no declara esfuerzo')
     return revisores
+
+
+def lista(revisores: dict) -> dict:
+    """`revisores --json`: cada revisor (ya validado) sin su comando, que puede llevar variables de entorno o secretos."""
+    return {'esquema': ESQUEMA, 'revisores': [
+        {'nombre': nombre, 'proveedor': r['proveedor'], 'modelo': r['modelo'], 'esfuerzo': r.get('esfuerzo'),
+         'tope_minutos': r['tope_minutos'], 'rol': 'revisa'} for nombre, r in sorted(revisores.items())]}
 
 
 def plantilla(raiz: Path) -> str:

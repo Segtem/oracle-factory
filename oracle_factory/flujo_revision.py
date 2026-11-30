@@ -342,7 +342,7 @@ def pedir_revision(identificador: str, nombre: str, extra: str | None = None, ba
     pedido_archivo.write_text(texto, encoding="utf-8")
     argv = revisores_mod.argumentos(revisor["comando"], {"pedido": texto, "pedido_archivo": pedido_archivo, "carpeta": trabajo,
                                                          "informe": informe, "registro": registro, "paquete": paquete,
-                                                         "checkout": checkout})
+                                                         "checkout": checkout, "esfuerzo": revisor.get("esfuerzo", "")})
     # flush: el revisor tarda minutos y, con la salida a un pipe o un archivo, lo impreso no se vería hasta que termine
     print(lista_previa.texto(), end="", flush=True)  # un recordatorio para quien pide: no cambia el pedido ni bloquea
     print(f"Revisor {nombre} ({revisor['proveedor']}, {revisor['modelo']}) sobre el candidato {sha}; tope {revisor['tope_minutos']} min.", flush=True)
