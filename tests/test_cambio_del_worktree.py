@@ -66,6 +66,22 @@ class CambioCw1(Base):
         suelta.mkdir()
         self.assertEqual(self.cambio(suelta), (None, None))
 
+    def test_cw1_sin_cambio_en_otros_repos(self):
+        # Una rama principal que se llama master, un repo sin commits y uno sin Factory: ninguno es de un cambio, y nada se rompe.
+        self.git_en(self.producto, 'branch', '-m', 'main', 'master')
+        self.commit(f'En master\n\nCambio: {self.vs}')
+        self.assertEqual(self.cambio(), (None, None))
+        nuevo = self.base / 'nuevo'
+        nuevo.mkdir()
+        self.git_en(nuevo, 'init', '-q', '-b', 'main')
+        (nuevo / '.factory').mkdir()
+        self.assertEqual(self.cambio(nuevo), (None, None))
+        (nuevo / '.factory').rmdir()
+        self.assertEqual(self.cambio(nuevo), (None, None))
+        propio = self.base / 'propio'
+        (propio / '.factory').mkdir(parents=True)  # registros sin Git
+        self.assertEqual(self.cambio(propio), (None, None))
+
 
 if __name__ == '__main__':
     unittest.main()

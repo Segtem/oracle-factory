@@ -176,7 +176,7 @@ def cambio_del_checkout(producto: Path, registros: Path) -> tuple[str | None, st
     rama = _git(producto, "rev-parse", "--abbrev-ref", "HEAD")
     origen = (_git(producto, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD") or "").removeprefix("origin/")
     principal = next((r for r in (origen, "main", "master") if r and _git(producto, "rev-parse", "--verify", "-q", r)), None)
-    if not existentes or not rama or rama == principal:
+    if not rama or rama == principal:  # sin commits no hay rama; la principal no es de un cambio
         return None, None
     rango = f"{principal}..HEAD" if principal else "HEAD"
     trailers = _git(producto, "log", "--first-parent", "--format=%(trailers:key=Cambio,valueonly,separator=%x20)", rango) or ""
