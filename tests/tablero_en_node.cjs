@@ -85,7 +85,8 @@ Module.prototype.require = function (nombre) { return nombre === 'vscode' ? vsco
     require(path.resolve(extension, 'extension.js')).activate({subscriptions: []});
     await comandos['factory.tablero']();
     if (process.env.COMANDO) await comandos[process.env.COMANDO]();  // un comando de la paleta, además del tablero
-    // CAMBIOS='["ID", …]': abre cada cambio en su editor con factory.cambio.abrir (uno vacío, sin argumento).
+    // CAMBIOS='["ID", {"cambio": "ID"}, …]': abre cada cambio en su editor con factory.cambio.abrir (uno vacío, sin argumento;
+    // un objeto, como lo pasa el menú contextual de la vista).
     for (const id of JSON.parse(process.env.CAMBIOS || '[]')) await comandos['factory.cambio.abrir'](id || undefined);
     const html = panel.webview.html;
     const procesosAntesDeConfiar = procesos.length;

@@ -64,7 +64,7 @@ async function desplegar(nodo) {
     for (const hijo of await vista.getChildren(nodo)) {
         const item = vista.getTreeItem(hijo);
         const fila = {etiqueta: item.label, descripcion: item.description, icono: item.iconPath && item.iconPath.id,
-                      contexto: item.contextValue};
+                      contexto: item.contextValue, cambio: item.cambio};
         const verbo = {'vscode.open': 'abre', revealInExplorer: 'muestra'}[item.command && item.command.command];
         if (verbo) fila[verbo] = path.relative(proyecto, item.command.arguments[0].fsPath);
         else if (item.command) fila.ejecuta = item.command.command;  // un comando del editor, sin archivo

@@ -121,7 +121,10 @@ class Vista {
         item.tooltip = nodo.tooltip;
         if (nodo.icono) item.iconPath = new vscode.ThemeIcon(nodo.icono);
         if (nodo.comando) item.contextValue = 'paso';
-        else if (nodo.cambio) item.contextValue = 'cambio';  // «Abrir el cambio» en su menú contextual
+        else if (nodo.cambio) {
+            item.contextValue = 'cambio';  // «Abrir el cambio» en su menú contextual
+            item.cambio = nodo.cambio;  // el menú pasa el elemento; si pasara el TreeItem, también lleva el ID
+        }
         if (nodo.abrir) item.command = {command: 'vscode.open', title: 'Abrir',
                                         arguments: [vscode.Uri.file(path.resolve(carpeta(), nodo.abrir))]};
         else if (nodo.mostrar) item.command = {command: 'revealInExplorer', title: 'Mostrar en el explorador',

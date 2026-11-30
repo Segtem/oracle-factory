@@ -78,9 +78,14 @@ class EditorTs2(Base):
         contexto = PAQUETE['contributes']['menus']['view/item/context']
         self.assertIn({'command': 'factory.cambio.abrir', 'when': 'view == factory.cambios && viewItem == cambio'},
                       [{k: m[k] for k in ('command', 'when')} for m in contexto])
-        vs, _ = self.dos_cambios()
-        [cambio, _] = sorted(self.vista(self.producto)['arbol'], key=lambda c: c['etiqueta'], reverse=True)
+        vs, otro = self.dos_cambios()
+        [cambio] = [c for c in self.vista(self.producto)['arbol'] if c['etiqueta'] == 'Notas compartidas']
         self.assertEqual(cambio.get('contexto'), 'cambio')
+        # KC6-001 de codex: el menú pasa el elemento de la vista (o su TreeItem), no un texto; los dos llevan el ID.
+        self.assertEqual(cambio.get('cambio'), vs)
+        _, [editor] = self.editores({'cambio': vs})
+        self.assertIn(f'data-cambio="{vs}"', editor['html'])
+        self.assertNotIn(otro, editor['html'])
 
 
 if __name__ == '__main__':
