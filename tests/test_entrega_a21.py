@@ -127,6 +127,27 @@ class EntregaA21(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
         self.assertEqual(llamadas, [["uv", "build", "--wheel"], ["uv", "--offline", "build", "--wheel"]])
 
+    def test_eb3_construye_desde_un_checkout_de_solo_lectura(self):
+        # La revisión de codex ve el checkout de sólo lectura: construir no escribe en las fuentes (egg-info, build/).
+        import os
+        import subprocess
+        herramienta = probador()
+        with tempfile.TemporaryDirectory() as tmp:
+            fuente = Path(tmp) / "fuente"
+            fuente.mkdir()
+            archivo = subprocess.run(["git", "-C", str(ROOT), "archive", "HEAD"], check=True, capture_output=True).stdout
+            subprocess.run(["tar", "-x", "-C", str(fuente)], input=archivo, check=True)
+            for carpeta, _, archivos in os.walk(fuente):
+                for nombre in archivos:
+                    os.chmod(Path(carpeta) / nombre, 0o444)
+                os.chmod(carpeta, 0o555)
+            try:
+                artefactos = herramienta.base.construir(Path(tmp) / "dist", raiz=fuente, version=VERSION)
+                self.assertTrue(artefactos["wheel"].is_file())
+            finally:
+                for carpeta, _, _ in os.walk(fuente):
+                    os.chmod(carpeta, 0o755)
+
     def test_eb3_un_proyecto_que_no_responde_se_rechaza(self):
         herramienta = probador()
         obs = dict(self.registro()["observaciones"])

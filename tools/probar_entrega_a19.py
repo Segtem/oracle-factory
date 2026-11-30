@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 from pathlib import Path
 import platform
 import subprocess
@@ -57,9 +58,18 @@ def entorno_limpio() -> dict:
 
 
 def construir(salida: Path, raiz: Path = ROOT, version: str = VERSION) -> dict:
-    """Wheel y sdist de `raiz` con `uv build`, en una carpeta que no existía."""
+    """Wheel y sdist de `raiz` con `uv build`, en una carpeta que no existía. Construye sobre una copia: el build escribe
+    egg-info y build/, y las fuentes pueden ser de sólo lectura (la revisión de codex) o tienen que quedar quietas."""
     salida.mkdir(parents=True, exist_ok=False)
-    r = uv(["uv", "build", "--wheel", "--sdist", "--out-dir", str(salida)], cwd=raiz, env=entorno_limpio())
+    with tempfile.TemporaryDirectory(prefix="fuentes-") as tmp:
+        copia = Path(tmp) / "fuentes"
+        shutil.copytree(raiz, copia, ignore=shutil.ignore_patterns(".git", ".venv", "node_modules", "dist", "build", "*.egg-info",
+                                                                   "__pycache__", ".factory"), copy_function=shutil.copy)
+        for carpeta, _, archivos in os.walk(copia):  # la copia hereda los permisos: se vuelve escribible
+            os.chmod(carpeta, 0o755)
+            for nombre in archivos:
+                os.chmod(Path(carpeta) / nombre, 0o644)
+        r = uv(["uv", "build", "--wheel", "--sdist", "--out-dir", str(salida)], cwd=copia, env=entorno_limpio())
     if r.returncode:
         raise RuntimeError(f"uv build falló: {r.stderr.strip()[-400:]}")
     wheels, sdists = list(salida.glob(f"oracle_factory-{version}-*.whl")), list(salida.glob(f"oracle_factory-{version}.tar.gz"))
