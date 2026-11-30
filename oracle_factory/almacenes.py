@@ -167,6 +167,39 @@ def exigir_conexion(cli) -> None:
 ESQUEMA_PROYECTO = "oracle-factory.proyecto/1"
 
 
+def cambio_del_checkout(producto: Path, registros: Path) -> tuple[str | None, str | None]:
+    """El cambio al que pertenece el checkout y cómo se supo: el trailer `Cambio:` del commit más reciente de la rama propia
+    (--first-parent desde la rama principal: lo que trae un merge de otra rama no cuenta) si nombra un cambio que existe; si
+    no, la rama `tarea/<sufijo>` cuando un solo cambio termina en `-<sufijo>`. En la rama principal, ninguno."""
+    carpeta = registros / "openspec" / "changes"
+    existentes = {c.name for c in carpeta.iterdir() if c.is_dir()} if carpeta.is_dir() else set()
+    rama = _git(producto, "rev-parse", "--abbrev-ref", "HEAD")
+    origen = (_git(producto, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD") or "").removeprefix("origin/")
+    principal = next((r for r in (origen, "main", "master") if r and _git(producto, "rev-parse", "--verify", "-q", r)), None)
+    if not rama or rama == principal:  # sin commits no hay rama; la principal no es de un cambio
+        return None, None
+    # La rama propia: desde la principal; sin principal conocida (otro nombre y sin origin/HEAD), en una rama tarea/… son los
+    # commits que no alcanza ninguna otra rama local; en otra rama no se distingue y no se usan los trailers.
+    formato = "--format=%(trailers:key=Cambio,valueonly,separator=%x20)"
+    if principal:
+        trailers = _git(producto, "log", "--first-parent", formato, f"{principal}..HEAD") or ""
+    elif rama.startswith("tarea/"):
+        otras = [r for r in (_git(producto, "for-each-ref", "--format=%(refname)", "refs/heads") or "").splitlines()
+                 if r != f"refs/heads/{rama}"]
+        trailers = _git(producto, "log", "--first-parent", formato, "HEAD", "--not", *otras) or ""
+    else:
+        trailers = ""
+    for linea in trailers.splitlines():
+        for ident in linea.split():
+            if ident in existentes:
+                return ident, "trailer"
+    if rama.startswith("tarea/"):
+        candidatos = [c for c in existentes if c.endswith("-" + rama.removeprefix("tarea/"))]
+        if len(candidatos) == 1:
+            return candidatos[0], "rama"
+    return None, None
+
+
 def proyecto(cli) -> int:
     """`proyecto --json`: si la carpeta de `cli.ROOT` es de Factory y dónde están sus registros, para que una interfaz (el tablero de
     VS Code, Factory Code, el plugin de Orca) no lo adivine buscando archivos. Sólo lee."""
@@ -187,8 +220,9 @@ def proyecto(cli) -> int:
     elif almacen is None and not propios and producto is not None and ((producto / MARCA).exists() or (producto / MARCA).is_symlink()):
         problema = f"guarda sus registros en el almacén {marca(producto) or '(su ' + MARCA + ' no lo dice)'} y no está conectado a él"
     registros = None if problema else almacen if almacen is not None else str(cli.ROOT) if propios else None
+    cambio, cambio_por = cambio_del_checkout(producto, Path(registros)) if registros and producto else (None, None)
     print(json.dumps({"esquema": ESQUEMA_PROYECTO, "factory": registros is not None, "producto": str(producto) if producto else None,
-                      "registros": registros, "almacen": almacen, "problema": problema,
+                      "registros": registros, "almacen": almacen, "problema": problema, "cambio": cambio, "cambio_por": cambio_por,
                       "version": version.version_completa(),
                       "contratos": {"proyecto": ESQUEMA_PROYECTO, "tablero": tablero.ESQUEMA, "resumen": resumen.ESQUEMA,
                                     "revisores": revisores.ESQUEMA}},
