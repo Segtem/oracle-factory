@@ -130,13 +130,12 @@ class EntregaA21(unittest.TestCase):
     def test_eb3_construye_desde_un_checkout_de_solo_lectura(self):
         # La revisión de codex ve el checkout de sólo lectura: construir no escribe en las fuentes (egg-info, build/).
         import os
-        import subprocess
+        import shutil
         herramienta = probador()
         with tempfile.TemporaryDirectory() as tmp:
-            fuente = Path(tmp) / "fuente"
-            fuente.mkdir()
-            archivo = subprocess.run(["git", "-C", str(ROOT), "archive", "HEAD"], check=True, capture_output=True).stdout
-            subprocess.run(["tar", "-x", "-C", str(fuente)], input=archivo, check=True)
+            fuente = Path(tmp) / "fuente"  # sin Git: la mutación corre en una copia que no lo tiene
+            shutil.copytree(ROOT, fuente, ignore=shutil.ignore_patterns(".git", ".venv", "node_modules", "dist", "build", "*.egg-info",
+                                                                         "__pycache__", ".factory"))
             for carpeta, _, archivos in os.walk(fuente):
                 for nombre in archivos:
                     os.chmod(Path(carpeta) / nombre, 0o444)
