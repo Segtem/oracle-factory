@@ -1,4 +1,8 @@
-# Oracle Factory 0.1.0a21 (en preparación)
+# Sin publicar
+
+Todavía no hay cambios anotados para la próxima versión.
+
+# Oracle Factory 0.1.0a21
 
 La 0.1.0a21 reúne lo integrado en `main` desde la 0.1.0a20: los arreglos de la cuarta auditoría y dos piezas para que
 cualquier interfaz (el tablero de VS Code, Factory Code, el plugin de Orca) trabaje sobre el mismo núcleo.
@@ -19,6 +23,16 @@ cualquier interfaz (el tablero de VS Code, Factory Code, el plugin de Orca) trab
   los dice `proyecto --json`, y una CLI vieja o con otro contrato se nombra con su versión.
 - **La descripción del paquete instala su versión (A4-04).** El README —la descripción que muestra PyPI— y `docs/` piden
   instalar la versión del propio paquete; el probador de a21 lee la descripción del wheel construido y falla si pide otra.
+- **VSIX 0.6.0 reproducible.** La extensión de VS Code se empaqueta con los mismos bytes en cualquier máquina; la entrega la
+  arma, comprueba que trae el aviso de modo restringido y `proyecto --json`, y las guías citan su SHA-256.
+- **La entrega se prueba sin red y sin escribir en las fuentes.** El probador construye sobre una copia y reintenta `uv` sin
+  red, con la caché: así la revisión independiente también puede correrla entera.
+- **Publicada.** En PyPI como `oracle-factory==0.1.0a21` y en GitHub con su tag `v0.1.0a21` y su
+  [prerelease](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a21). El wheel y el sdist se construyeron desde
+  `main` (`973999c8`), pasaron la instalación aislada y tienen en PyPI y GitHub los mismos SHA-256:
+  wheel `809d038be49f5ce6c395119cfdf17b2411f55c131d18614e14c4ef7a64b035d3`,
+  sdist `005527763daba85629562d9ff7b54ddc30b68419bacdaf1f594d94c9218e2c09`; la VSIX 0.6.0 de la release, `0e40bab58d4ebde7c72d5769f17f120f2a4a0154db804e0c32d3184fc2d3d37a`.
+  Python >=3.11; comprobado en Linux.
 
 # Oracle Factory 0.1.0a20
 

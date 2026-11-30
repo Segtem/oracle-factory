@@ -73,8 +73,9 @@ class Version(unittest.TestCase):
             shutil.copytree(ROOT / "docs", repo / "docs")
             shutil.copytree(ROOT / "site", repo / "site")
             guia = repo / "site/desde-cero.html"
-            # publicada-a20: la guía usa la versión vigente; la prueba sigue inyectando una obsoleta.
-            guia.write_text(guia.read_text(encoding="utf-8").replace("Usá la 0.1.0a20", "Usá la 0.1.0a15"), encoding="utf-8")
+            # La guía usa la versión vigente (la del paquete); la prueba sigue inyectando una obsoleta.
+            guia.write_text(guia.read_text(encoding="utf-8").replace(f"Usá la {oracle_factory.__version__}", "Usá la 0.1.0a15"),
+                            encoding="utf-8")
             problemas = docs_al_dia.problemas(repo)
             self.assertTrue(any(p.startswith("site/desde-cero.html:") and "0.1.0a15" in p for p in problemas), problemas)
 

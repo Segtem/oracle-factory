@@ -48,7 +48,9 @@ class EntregaA21(unittest.TestCase):
         [propio] = [p for p in tomllib.loads((ROOT / "uv.lock").read_text())["package"] if p["name"] == "oracle-factory"]
         self.assertEqual(propio["version"], VERSION)
         notas = (ROOT / "NOTAS-DE-RELEASE.md").read_text(encoding="utf-8")
-        seccion = notas.split(f"# Oracle Factory {VERSION} (en preparación)\n", 1)[1].split("\n# Oracle Factory ", 1)[0]
+        # Antes de publicarse, «en preparación»; publicada-a21 la declara publicada.
+        encabezado = next(e for e in (f"# Oracle Factory {VERSION} (en preparación)\n", f"# Oracle Factory {VERSION}\n") if e in notas)
+        seccion = notas.split(encabezado, 1)[1].split("\n# Oracle Factory ", 1)[0]
         for trae in ("A4-01", "A4-02", "A4-03", "proyecto --json", "modo restringido"):
             self.assertIn(trae, seccion)
         self.assertEqual(docs_al_dia.problemas(ROOT), [])
