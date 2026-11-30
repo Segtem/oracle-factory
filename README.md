@@ -11,6 +11,7 @@ declaró alguien a mano. El sensor sigue siendo código del proyecto, escrito po
 La 0.1.0a21 cierra los hallazgos de la cuarta auditoría: ninguna decisión que pide la fase desaparece ni cambia de actor
 sin que `verificar` lo diga, los ejemplos producen evidencia y un valor interno roto se nombra en vez de tirar `estado`. Suma
 `proyecto --json`, que dice a cualquier interfaz si una carpeta es de Factory, y el aviso del tablero en modo restringido.
+Está publicada en PyPI y en [GitHub](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a21).
 
 Es una CLI local con un flujo visible en Git, una extensión de VS Code con un tablero de comando, y un servidor MCP para que un agente consulte el
 proyecto sin cambiar nada versionado (`preguntar` escribe su caché local). No empuja el producto ni publica ramas: sólo `sincronizar`, corrido por una persona, sube el almacén de registros. El código y las

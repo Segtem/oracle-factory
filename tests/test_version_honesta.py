@@ -77,7 +77,7 @@ class Notas(unittest.TestCase):
         self.assertIn(titulos[0], ('Sin publicar', f'Oracle Factory {__version__} (en preparación)'))
         self.assertTrue(titulos[1].startswith('Oracle Factory '), titulos[:2])
         seccion = '\n# '.join(texto.split('\n# ', 3)[:2])
-        for novedad in ('firmas', 'firmas_base', 'abandono', 'Publicada.', 'A4-01', 'proyecto --json'):
+        for novedad in ('A4-01', 'proyecto --json', 'modo restringido', 'VSIX 0.6.0', 'Publicada.'):
             with self.subTest(novedad=novedad):
                 self.assertIn(novedad, seccion)
         a19 = texto.split('\n# Oracle Factory 0.1.0a19\n', 1)[1].split('\n# Oracle Factory ', 1)[0]
