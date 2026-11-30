@@ -112,6 +112,21 @@ class EntregaA21(unittest.TestCase):
         self.assertEqual(obs["cli_version"], {"rc": 0, "salida": f"oracle-factory {VERSION}"})
         self.assertEqual(obs["proyecto"], {"rc": 0, "esquema": "oracle-factory.proyecto/1", "version": VERSION})
 
+    def test_eb3_sin_red_construye_e_instala_desde_la_cache(self):
+        # La revisión de codex corre sin red: uv build no podía bajar setuptools y la entrega daba error. Un paso de uv que
+        # falla se reintenta sin red (`uv --offline`), con lo que ya está en la caché.
+        from types import SimpleNamespace
+        herramienta = probador()
+        llamadas = []
+
+        def correr(argv, **kwargs):
+            llamadas.append(list(argv))
+            return SimpleNamespace(returncode=0 if "--offline" in argv else 2, stdout="", stderr="dns error: failed to lookup")
+        with patch.object(herramienta.base, "correr", side_effect=correr):
+            r = herramienta.base.uv(["uv", "build", "--wheel"], cwd=ROOT)
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(llamadas, [["uv", "build", "--wheel"], ["uv", "--offline", "build", "--wheel"]])
+
     def test_eb3_un_proyecto_que_no_responde_se_rechaza(self):
         herramienta = probador()
         obs = dict(self.registro()["observaciones"])

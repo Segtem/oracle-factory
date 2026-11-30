@@ -36,6 +36,15 @@ def correr(argv, **kwargs):
     return subprocess.run(argv, capture_output=True, text=True, stdin=subprocess.DEVNULL, **kwargs)
 
 
+def uv(argv, **kwargs):
+    """Un paso de uv; si falla, otra vez sin red (`uv --offline`) con lo que ya está en la caché: así la entrega también se
+    prueba donde no hay red, como en la revisión de codex (entrega-a21)."""
+    r = correr(argv, **kwargs)
+    if r.returncode and argv[:1] == ["uv"] and "--offline" not in argv:
+        return correr(["uv", "--offline", *argv[1:]], **kwargs)
+    return r
+
+
 def sha256(ruta: Path) -> str:
     return hashlib.sha256(ruta.read_bytes()).hexdigest()
 
@@ -50,7 +59,7 @@ def entorno_limpio() -> dict:
 def construir(salida: Path, raiz: Path = ROOT, version: str = VERSION) -> dict:
     """Wheel y sdist de `raiz` con `uv build`, en una carpeta que no existía."""
     salida.mkdir(parents=True, exist_ok=False)
-    r = correr(["uv", "build", "--wheel", "--sdist", "--out-dir", str(salida)], cwd=raiz, env=entorno_limpio())
+    r = uv(["uv", "build", "--wheel", "--sdist", "--out-dir", str(salida)], cwd=raiz, env=entorno_limpio())
     if r.returncode:
         raise RuntimeError(f"uv build falló: {r.stderr.strip()[-400:]}")
     wheels, sdists = list(salida.glob(f"oracle_factory-{version}-*.whl")), list(salida.glob(f"oracle_factory-{version}.tar.gz"))
@@ -62,11 +71,11 @@ def construir(salida: Path, raiz: Path = ROOT, version: str = VERSION) -> dict:
 def instalar(entorno: Path, wheel: Path) -> tuple[Path, Path]:
     """(oracle-factory, python) de un venv nuevo con el wheel instalado."""
     env = entorno_limpio()
-    r = correr(["uv", "venv", str(entorno), "--python", "3.13"], env=env)
+    r = uv(["uv", "venv", str(entorno), "--python", "3.13"], env=env)
     if r.returncode:
         raise RuntimeError(f"uv venv falló: {r.stderr.strip()[-300:]}")
     python = entorno / "bin" / "python"
-    r = correr(["uv", "pip", "install", "--python", str(python), str(wheel)], env=env)
+    r = uv(["uv", "pip", "install", "--python", str(python), str(wheel)], env=env)
     if r.returncode:
         raise RuntimeError(f"no pude instalar el wheel: {r.stderr.strip()[-400:]}")
     return entorno / "bin" / "oracle-factory", python
