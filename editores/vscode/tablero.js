@@ -271,8 +271,9 @@ function marca() {
     return `<svg class="marca" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="7" width="14" height="8" fill="#5f8f4e"/><rect x="3" y="2" width="3" height="6" fill="#182a25"/><rect x="10" y="4" width="2" height="4" fill="#182a25"/><rect x="3" y="10" width="2" height="2" fill="#ebc36f"/><rect x="7" y="10" width="2" height="2" fill="#ebc36f"/><rect x="11" y="10" width="2" height="2" fill="#ebc36f"/></svg>`;
 }
 
-// La página entera. `nonce` y `cspSource` los da la extensión: sin red, y sólo corre el script de la página.
-function html(datos, {nonce, cspSource}) {
+// La página entera. `nonce` y `cspSource` los da la extensión: sin red, y sólo corre el script de la página. Con `solo`, un
+// único cambio (el editor de factory.cambio.abrir), sin lo del proyecto.
+function html(datos, {nonce, cspSource, solo = false}) {
     const cuerpo = datos.esperando ? '<p class="vacio">Esperando el tablero de quien comparte la sesión de Live Share…</p>'
         : datos.cambios.length ? datos.cambios.map(c => cambio(c, datos.sesion, datos.yo)).join('')
         : '<p class="vacio">No hay cambios abiertos. Empezá uno con <code>oracle-factory nuevo</code>.</p>';
@@ -280,12 +281,12 @@ function html(datos, {nonce, cspSource}) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${cspSource} data:; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Tablero de Factory</title>
 <style nonce="${nonce}">${estilo()}</style></head><body>
-<h1>${marca()} Tablero de Factory</h1>
+${solo ? `<h1>${marca()} ${esc(datos.cambios[0].titulo)}</h1>` : `<h1>${marca()} Tablero de Factory</h1>
 ${datos.esperando ? '' : '<p><button class="terminal" data-preguntar="1">Preguntar al proyecto</button></p>'}
 ${sesion(datos.sesion)}
-${datos.esperando ? '' : destinos(datos.destinos, datos.destinos_error, datos.sesion)}
+${datos.esperando ? '' : destinos(datos.destinos, datos.destinos_error, datos.sesion)}`}
 ${cuerpo}
-${datos.proyecto ? proyecto(datos.proyecto) : ''}
+${datos.proyecto && !solo ? proyecto(datos.proyecto) : ''}
 <script nonce="${nonce}">
 const vscode = acquireVsCodeApi();
 document.addEventListener('click', ev => {

@@ -104,7 +104,7 @@ Para copiar sólo el programa de ejemplo a una carpeta nueva, usá `oracle-facto
 
 ## Las herramientas
 
-**El tablero de comando.** La extensión de VS Code (`editores/vscode/`, 0.6.0) muestra los cambios abiertos y abre un
+**El tablero de comando.** La extensión de VS Code (`editores/vscode/`, 0.7.0) muestra los cambios abiertos y abre un
 tablero con lo que te necesita, la línea de tiempo de cada cambio con quién decidió qué, los hallazgos, los commits y las
 métricas; lo arma `oracle-factory tablero --json`. Con Live Share, el tablero se comparte y cada cambio tiene su chat
 (`oracle-factory mensaje`). Ver [el tablero y el trabajo de a dos](docs/tablero.md).

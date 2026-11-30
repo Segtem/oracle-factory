@@ -19,6 +19,10 @@ def probador():
     return importlib.import_module("tools.probar_entrega_a21")
 
 
+_EXTENSION = json.loads((ROOT / "editores/vscode/package.json").read_text(encoding="utf-8"))["version"]
+
+
+@unittest.skipUnless(_EXTENSION == "0.6.0", "la entrega a21 arma la VSIX 0.6.0 publicada; la extensión 0.7.0 la prueba la próxima entrega")
 class EntregaA21(unittest.TestCase):
     _entrega = None
 
