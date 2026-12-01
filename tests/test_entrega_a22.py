@@ -64,9 +64,20 @@ class EntregaA22(unittest.TestCase):
         self.assertEqual(registro["descripcion_pide"], [VERSION])
 
     def test_ec2_sin_revisores_se_rechaza(self):
-        obs = dict(self.registro()["observaciones"])
-        obs["revisores"] = {"rc": 2, "esquema": None, "en_contratos": False}
-        self.assertTrue(any("revisores --json" in p for p in probador().validar(obs)))
+        herramienta = probador()
+        bien = dict(self.registro()["observaciones"], vsix=self.registro()["vsix"],
+                    archivos_del_wheel=list(herramienta.OBLIGATORIOS))  # el registro guarda la cantidad, no la lista
+        self.assertEqual(herramienta.validar(bien), [])
+        # Cada condición por separado alcanza para rechazar.
+        for clave, valor, texto in (
+                ("revisores", {"rc": 2, "esquema": None, "en_contratos": False}, "revisores --json"),
+                ("revisores", {"rc": 0, "esquema": "oracle-factory.revisores/1", "en_contratos": False}, "revisores --json"),
+                ("proyecto", {"rc": 1, "esquema": "oracle-factory.proyecto/1", "version": VERSION}, "proyecto --json"),
+                ("proyecto", {"rc": 0, "esquema": "oracle-factory.proyecto/1", "version": "0.1.0a21"}, "proyecto --json"),
+                ("vsix", dict(bien["vsix"], contenedor=False), "VSIX"),
+                ("vsix", dict(bien["vsix"], version="0.6.0"), "VSIX")):
+            with self.subTest(clave=clave, valor=valor):
+                self.assertTrue(any(texto in p for p in herramienta.validar(dict(bien, **{clave: valor}))))
 
     # --- ec3: la VSIX 0.7.0 --------------------------------------------------------------------------------------------
     def test_ec3_la_vsix_de_la_entrega(self):
@@ -78,6 +89,19 @@ class EntregaA22(unittest.TestCase):
         self.assertEqual(herramienta.problemas_de_las_guias(vsix["sha256"]), [])
 
     def test_ec3_una_guia_con_otra_vsix_se_nombra(self):
+        herramienta = probador()
+        paquete = {"capabilities": {"untrustedWorkspaces": {"supported": "limited"}},
+                   "contributes": {"viewsContainers": {"activitybar": [{"id": "factory", "icon": "factory.svg"}]},
+                                   "views": {"factory": [{"id": "factory.cambios"}]},
+                                   "commands": [{"command": "factory.cambio.abrir"}]}}
+        codigo = "workbench.trust.manage; correr(raiz, ['proyecto', '--json']); registerCommand('factory.cambio.abrir', f)"
+        completo = herramienta.rasgos(paquete, codigo, {"extension/factory.svg"})
+        self.assertTrue(all(completo.values()), completo)
+        for falta, codigo_, nombres in (("restringido", codigo.replace("workbench.trust.manage", ""), {"extension/factory.svg"}),
+                                        ("abrir_cambio", codigo.replace("'factory.cambio.abrir'", "'otro'"), {"extension/factory.svg"}),
+                                        ("contenedor", codigo, set())):
+            with self.subTest(falta=falta):
+                self.assertFalse(herramienta.rasgos(paquete, codigo_, nombres)[falta])
         problemas = probador().problemas_de_las_guias("a" * 64, {"docs/tablero.md": "oracle-factory-0.6.0.vsix"})
         self.assertTrue(any("0.6.0" in p for p in problemas), problemas)
         self.assertTrue(any("v0.1.0a22" in p for p in problemas), problemas)
@@ -91,8 +115,38 @@ class EntregaA22(unittest.TestCase):
         self.assertEqual(herramienta.problemas_del_registro(registro), [])
         for tipo in ("wheel", "sdist"):
             self.assertEqual(registro["hashes"][tipo], herramienta.sha256(self.entrega() / "dist" / registro["archivos"][tipo]))
+        self.assertEqual(registro["archivos_obligatorios"], list(herramienta.OBLIGATORIOS))
+        self.assertTrue((self.entrega() / "registro.json").read_text(encoding="utf-8").startswith('{\n  "'))
         with self.assertRaises(FileExistsError):
             herramienta.main(["--salida", str(self.entrega())])
+        with tempfile.TemporaryDirectory() as tmp:  # un enlace roto en lugar del registro tampoco se pisa
+            destino = Path(tmp) / "entrega"
+            destino.mkdir()
+            (destino / "registro.json").symlink_to(destino / "ausente")
+            with self.assertRaises(FileExistsError):
+                herramienta.main(["--salida", str(destino)])
+        # Una entrega que falla sale con 1 y dice el resumen con los tres hashes cortados a 12.
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        hashes = {"wheel": "a" * 64, "sdist": "b" * 64}
+        falso = {"hashes": hashes, "archivos": {"wheel": "w.whl", "sdist": "s.tar.gz"}, "limites": ["l"], "version": VERSION,
+                 "publicada": False, "observaciones": {}, "problemas": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            salida, stdout = Path(tmp) / "entrega", io.StringIO()
+            salida.mkdir()
+            with patch.object(herramienta.base, "construir", return_value={"wheel": Path("w.whl")}), \
+                    patch.object(herramienta.base, "instalar", return_value=(Path("f"), Path("p"))), \
+                    patch.object(herramienta, "observar", return_value={"archivos_del_wheel": [], "descripcion_pide": [VERSION]}), \
+                    patch.object(herramienta, "armar_vsix", return_value={"sha256": "c" * 64}), \
+                    patch.object(herramienta, "validar", return_value=["algo falló"]), \
+                    patch.object(herramienta.base, "registro", return_value=falso), redirect_stdout(stdout):
+                codigo = herramienta.main(["--salida", str(salida)])
+            texto = (salida / "registro.json").read_text(encoding="utf-8")
+        self.assertEqual(codigo, 1)
+        self.assertTrue(texto.startswith('{\n  "'))
+        self.assertIn(f"Entrega {VERSION}: CON PROBLEMAS; wheel aaaaaaaaaaaa, sdist bbbbbbbbbbbb, VSIX cccccccccccc;", stdout.getvalue())
+        self.assertIn("algo falló", stdout.getvalue())
 
 
 if __name__ == "__main__":

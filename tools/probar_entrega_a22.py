@@ -42,12 +42,17 @@ def armar_vsix(destino: Path) -> dict:
         nombres = set(z.namelist())
         paquete = json.loads(z.read("extension/package.json"))
         codigo = z.read("extension/extension.js").decode("utf-8")
+    return {"archivo": ruta.name, "version": paquete.get("version"), "sha256": sha256(ruta), **rasgos(paquete, codigo, nombres)}
+
+
+def rasgos(paquete: dict, codigo: str, nombres: set) -> dict:
+    """Lo que la entrega exige de la extensión: el aviso de modo restringido, `proyecto --json`, su contenedor con el ícono
+    adentro y factory.cambio.abrir declarado y registrado."""
     contribuye = paquete.get("contributes") or {}
     confianza = (paquete.get("capabilities") or {}).get("untrustedWorkspaces") or {}
     contenedores = (contribuye.get("viewsContainers") or {}).get("activitybar") or []
     contenedor = next((c for c in contenedores if c.get("id") == "factory"), None)
-    return {"archivo": ruta.name, "version": paquete.get("version"), "sha256": sha256(ruta),
-            "restringido": confianza.get("supported") == "limited" and "workbench.trust.manage" in codigo,
+    return {"restringido": confianza.get("supported") == "limited" and "workbench.trust.manage" in codigo,
             "proyecto": "'proyecto', '--json'" in codigo,
             "contenedor": bool(contenedor) and f"extension/{contenedor.get('icon')}" in nombres
                           and "factory.cambios" in [v.get("id") for v in (contribuye.get("views") or {}).get("factory", [])],
