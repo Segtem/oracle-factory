@@ -1,4 +1,4 @@
-# Oracle Factory — 0.1.0a21 (alpha)
+# Oracle Factory — 0.1.0a22 (alpha)
 
 Oracle Factory coordina a personas y agentes para producir software con dirección humana: desde una necesidad aceptada
 hasta código, pruebas, revisión y entrega. Cada cambio tiene su acuerdo (propuesta y spec en formato **OpenSpec**), su
@@ -8,10 +8,10 @@ y quedan registrados como agentes. Los hechos que juzga Oracle los produce el se
 Factory lo corre sobre un checkout limpio del commit y registra lo que dio, así `juzgar` dice si los hechos salieron de ahí o los
 declaró alguien a mano. El sensor sigue siendo código del proyecto, escrito por quien trabaja: no es una medida independiente.
 
-La 0.1.0a21 cierra los hallazgos de la cuarta auditoría: ninguna decisión que pide la fase desaparece ni cambia de actor
-sin que `verificar` lo diga, los ejemplos producen evidencia y un valor interno roto se nombra en vez de tirar `estado`. Suma
-`proyecto --json`, que dice a cualquier interfaz si una carpeta es de Factory, y el aviso del tablero en modo restringido.
-Está publicada en PyPI y en [GitHub](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a21).
+La 0.1.0a22 abre Factory a otras interfaces sobre el mismo núcleo: `revisores --json` lista los revisores (con su
+`esfuerzo`, que ahora un revisor puede declarar), `proyecto --json` dice de qué cambio es el checkout, y la extensión de VS Code
+tiene su lugar en la barra de actividad y abre un cambio en su propio editor. La guía explica cómo sumar un revisor
+local.
 
 Es una CLI local con un flujo visible en Git, una extensión de VS Code con un tablero de comando, y un servidor MCP para que un agente consulte el
 proyecto sin cambiar nada versionado (`preguntar` escribe su caché local). No empuja el producto ni publica ramas: sólo `sincronizar`, corrido por una persona, sube el almacén de registros. El código y las
@@ -35,11 +35,11 @@ Las guías:
 
 ## Instalación
 
-Esta descripción es la de `oracle-factory==0.1.0a21`. Con `uv`:
+Esta descripción es la de `oracle-factory==0.1.0a22`. Con `uv`:
 
 ```bash
 uv python install 3.13
-uv tool install --python 3.13 oracle-factory==0.1.0a21
+uv tool install --python 3.13 oracle-factory==0.1.0a22
 uv tool update-shell
 oracle-factory --version
 oracle-factory --proyecto ./mi-proyecto init
@@ -49,7 +49,7 @@ oracle-factory --proyecto ./mi-proyecto nuevo --con-ejemplo notas "Comprobar el 
 Si querés exponer también los comandos de Oracle, Oracle Task y Oracle Clue desde el entorno de Factory:
 
 ```bash
-uv tool install --python 3.13 --with-executables-from oracle-metalenguaje,oracle-task,oracle-clue oracle-factory==0.1.0a21
+uv tool install --python 3.13 --with-executables-from oracle-metalenguaje,oracle-task,oracle-clue oracle-factory==0.1.0a22
 ```
 
 Factory usa sus dependencias (`oracle-metalenguaje 0.39.0`, `oracle-task 0.2.0` y `oracle-clue 0.1.0a2`) desde su entorno
@@ -230,4 +230,4 @@ el minijuego, sin navegador: `node tests/test_juego.cjs`).
 
 ## Historial de versiones
 
-La versión publicada anterior es [0.1.0a20](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a20) (en PyPI como `oracle-factory==0.1.0a20`), que trajo las firmas SSH de las decisiones de persona; la 0.1.0a19 hizo que Factory produjera los hechos con `evidencia` y el sensor aprobado por una persona, la 0.1.0a18 trajo `verificar` para CI y los despliegues con prueba, la 0.1.0a17 trajo la puerta antes de publicar y el camino ligero, la 0.1.0a16 trajo la procedencia de las dependencias y los avisos de OSV, la 0.1.0a15 trajo el tablero que dice qué hacer y los bloqueos que nombran su causa, la 0.1.0a14 trajo la distribución verificable y las consultas del proyecto, la 0.1.0a13 trajo el tablero de comando y el conocimiento del proyecto, la 0.1.0a12 agregó la portada viva y la 0.1.0a9 incorporó Oracle Clue. Lo que trajo cada versión está en [NOTAS-DE-RELEASE.md](NOTAS-DE-RELEASE.md).
+La versión publicada anterior es [0.1.0a21](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a21) (en PyPI como `oracle-factory==0.1.0a21`), que cerró la cuarta auditoría y sumó `proyecto --json`; la 0.1.0a20 trajo las firmas SSH de las decisiones de persona; la 0.1.0a19 hizo que Factory produjera los hechos con `evidencia` y el sensor aprobado por una persona, la 0.1.0a18 trajo `verificar` para CI y los despliegues con prueba, la 0.1.0a17 trajo la puerta antes de publicar y el camino ligero, la 0.1.0a16 trajo la procedencia de las dependencias y los avisos de OSV, la 0.1.0a15 trajo el tablero que dice qué hacer y los bloqueos que nombran su causa, la 0.1.0a14 trajo la distribución verificable y las consultas del proyecto, la 0.1.0a13 trajo el tablero de comando y el conocimiento del proyecto, la 0.1.0a12 agregó la portada viva y la 0.1.0a9 incorporó Oracle Clue. Lo que trajo cada versión está en [NOTAS-DE-RELEASE.md](NOTAS-DE-RELEASE.md).
