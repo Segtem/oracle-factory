@@ -85,8 +85,9 @@ ejemplo, Bonsai 2.5 27B (familia Qwen) servido por llama.cpp en la misma máquin
 
 Tres cuidados. Que sea de otra familia de modelo que la del agente que escribió el código, como cualquier revisor. Que se
 pida un pedido por vez al mismo servidor local: si dos pedidos comparten el servidor y el wrapper lo apaga al terminar, el
-primero que termina corta al otro (con revisores de otra familia, en cambio, se pueden lanzar a la vez); la memoria de la
-GPU también es una sola. Y que un agente local sin sandbox corre con los permisos de quien lo lanza: Factory le da un
+primero que termina corta al otro. Lo que importa es el servidor, no la familia del modelo: un revisor que corre en otro
+servidor (codex, agy) se puede lanzar a la vez. La memoria de la GPU también es una sola: el contexto que se le da al modelo
+tiene que entrar en ella junto con el modelo. Y que un agente local sin sandbox corre con los permisos de quien lo lanza: Factory le da un
 checkout aparte del candidato, pero eso no lo encierra.
 
 ## El camino ligero
