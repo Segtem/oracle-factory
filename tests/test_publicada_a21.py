@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import oracle_factory
 from tools import docs_al_dia
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,8 @@ class PublicadaA21(unittest.TestCase):
     # --- pd1: la publicación aparece en los textos y el historial sigue completo ------------------------------------------
     def test_pd1_notas_nombran_publicacion_y_artefactos(self):
         notas = leer("NOTAS-DE-RELEASE.md")
-        self.assertTrue(notas.startswith("# Sin publicar\n"))
+        # Mientras se prepara la versión siguiente, sus notas «en preparación» van arriba (como en entrega-a21).
+        self.assertTrue(notas.startswith(("# Sin publicar\n", f"# Oracle Factory {oracle_factory.__version__} (en preparación)\n")))
         self.assertIn(f"\n# Oracle Factory {VERSION}\n", notas)
         self.assertNotIn(f"{VERSION} (en preparación)", notas)
         a21 = notas.split(f"\n# Oracle Factory {VERSION}\n", 1)[1].split("\n# Oracle Factory ", 1)[0]
@@ -40,6 +42,7 @@ class PublicadaA21(unittest.TestCase):
         for version in versiones[1:]:
             self.assertIn(f"**Publicada.** En PyPI como `oracle-factory=={version}`", notas)
 
+    @unittest.skipUnless(oracle_factory.__version__ == VERSION, "el README de a21 publicada; en a22 el README describe la a22")
     def test_pd1_readme_y_web_instalan_a21_sin_llamarla_candidata(self):
         readme = leer("README.md")
         self.assertTrue(readme.startswith(f"# Oracle Factory — {VERSION} (alpha)\n"))

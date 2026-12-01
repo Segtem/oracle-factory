@@ -1,6 +1,18 @@
-# Sin publicar
+# Oracle Factory 0.1.0a22 (en preparación)
 
-Todavía no hay cambios anotados para la próxima versión.
+La 0.1.0a22 reúne lo integrado en `main` desde la 0.1.0a21: lo que pidió Factory Code para trabajar sobre el mismo núcleo que el
+tablero de VS Code y el plugin de Orca, sin leer `.factory/` por su cuenta.
+
+- **Los revisores se leen desde afuera.** `oracle-factory revisores --json` (esquema `oracle-factory.revisores/1`) lista cada
+  revisor con su proveedor, modelo, esfuerzo, tope y rol, sin su comando; `proyecto --json` lo declara en sus `contratos`.
+- **El esfuerzo de un revisor.** Un revisor puede declarar `esfuerzo` (una palabra en minúsculas), que le llega a su comando por
+  el marcador `{esfuerzo}`; sin el campo, todo como antes.
+- **El cambio del checkout.** `proyecto --json` suma `cambio` y `cambio_por`: el cambio que nombra el trailer `Cambio:` de la
+  rama propia o, sin commits todavía, la rama `tarea/<sufijo>`; en la rama principal, ninguno.
+- **La extensión 0.7.0.** La vista de cambios pasa del Explorador a su propio lugar en la barra de actividad, y
+  `factory.cambio.abrir` abre un cambio solo en su propio editor (desde la paleta, el código o el menú de cada cambio).
+- **Un revisor local.** La guía de agentes explica cómo sumar un modelo que corre en la máquina (por ejemplo Bonsai 2.5 27B) como
+  revisor local, y qué cuidar: otra familia de modelo, un pedido por vez al mismo servidor, la memoria de la GPU y los permisos.
 
 # Oracle Factory 0.1.0a21
 
