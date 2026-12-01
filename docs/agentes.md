@@ -72,6 +72,24 @@ esfuerzo, tope y rol, sin el comando, para otra interfaz (esquema `oracle-factor
 Factory no necesita un agente comercial: cualquier agente que corra comandos puede trabajar con Factory siguiendo la guía
 de `AGENTS.md`. Los embeddings de `preguntar` ya corren en la máquina con Ollama ([conocimiento](conocimiento.md)).
 
+Un modelo local también puede ser un revisor independiente. Hace falta un wrapper con la interfaz de `ask-codex` (la tarea,
+la carpeta de trabajo y un archivo de salida) que lance al agente con el modelo, y declararlo como cualquier revisor; por
+ejemplo, Bonsai 2.5 27B (familia Qwen) servido por llama.cpp en la misma máquina:
+
+```json
+"revisores": {
+  "bonsai": {"comando": ["ask-bonsai", "{pedido}", "{carpeta}", "{carpeta}/bonsai.md"],
+             "proveedor": "prismml", "modelo": "bonsai-2.5-27b", "tope_minutos": 90}
+}
+```
+
+Tres cuidados. Que sea de otra familia de modelo que la del agente que escribió el código, como cualquier revisor. Que se
+pida un pedido por vez al mismo servidor local: si dos pedidos comparten el servidor y el wrapper lo apaga al terminar, el
+primero que termina corta al otro. Lo que importa es el servidor, no la familia del modelo: un revisor que corre en otro
+servidor (codex, agy) se puede lanzar a la vez. La memoria de la GPU también es una sola: el contexto que se le da al modelo
+tiene que entrar en ella junto con el modelo. Y que un agente local sin sandbox corre con los permisos de quien lo lanza: Factory le da un
+checkout aparte del candidato, pero eso no lo encierra.
+
 ## El camino ligero
 
 No todo cambio necesita el mismo recorrido de revisión. `oracle-factory estado ID` dice, en la línea «Camino de revisión» y en la clave `camino` de su JSON, si el candidato califica para el **camino ligero**: agrega 150 líneas de producto o menos (sin contar las pruebas) y no toca las reglas de decisión (`cli.py`, `modos.py`, `flujo_revision.py`, `flujo_medidas.py`, `revision.py`, `preparacion.py`, `puerta.py`, `unir.py`, `alarmas.py`, `acciones.py` y `ganchos.py`, dentro de `oracle_factory/`; `alarmas.py` porque ahí vive el propio clasificador, y los dos últimos porque llevan decisiones que salieron de `cli.py`). Si no califica, dice por qué. Con el camino ligero alcanza **un revisor y una ronda**: si no trae hallazgos medios ni altos, se pasa a preparar la revisión; si trae, el cambio sigue el camino completo.
