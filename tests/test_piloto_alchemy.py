@@ -42,6 +42,11 @@ class DestinoPa1(unittest.TestCase):
         for nombre, version in dependencias.items():
             with self.subTest(nombre=nombre):
                 self.assertRegex(version, r'^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')
+        lock = json.loads((EJEMPLO / 'package-lock.json').read_text(encoding='utf-8'))
+        for grupo in ('dependencies', 'devDependencies'):
+            self.assertEqual(lock['packages'][''].get(grupo, {}), paquete.get(grupo, {}))
+        for nombre, version in dependencias.items():
+            self.assertEqual(lock['packages'][f'node_modules/{nombre}']['version'], version)
 
 
 @unittest.skipUnless(NODE, 'hace falta node')
