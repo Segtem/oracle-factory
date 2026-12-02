@@ -1,0 +1,5 @@
+node_modules/
+.alchemy/
+.alchemy-url
+.alchemy-version-previa
+.alchemy-deploy.log

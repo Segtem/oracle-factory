@@ -1,0 +1,11 @@
+{
+  "name": "factory-alchemy-worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.87",
+    "@effect/platform-node": "4.2.0",
+    "alchemy": "2.0.0-beta.87",
+    "effect": "4.2.0"
+  }
+}

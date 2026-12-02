@@ -38,6 +38,11 @@ comprueba que existan y tapa su valor en lo que registra.
 | `alcance` | (opcional) rutas de Git de las que depende el destino; las usa `desplegar --cambios` |
 | `conjunto.probar` (obligatorio) | prueba de que todo anda junto; corre al final, sólo si cada destino quedó probado |
 
+Un destino puede ser cualquier herramienta que se maneje por comandos. `examples/alchemy-worker/` es un ejemplo con
+[Alchemy](https://alchemy.run) (infraestructura como código en TypeScript): un Worker de Cloudflare que dice qué commit corre en
+`/version`, desplegado sin la aprobación propia de Alchemy (`--yes --no-input`), porque la aprobación es la de quien autoriza el
+plan en Factory.
+
 ## El flujo
 
 ```bash

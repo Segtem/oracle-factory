@@ -1,0 +1,17 @@
+{
+  "rama": "main",
+  "politica_ante_fallo": "cortar",
+  "destinos": {
+    "worker": {
+      "tipo": "cloudflare-alchemy",
+      "construir": "npm ci",
+      "desplegar": "sh tools/desplegar.sh",
+      "version": "sh tools/version.sh",
+      "probar": "sh tools/probar.sh",
+      "volver": "sh tools/volver.sh",
+      "secretos": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"],
+      "tope_segundos": 600
+    }
+  },
+  "conjunto": {"probar": "sh tools/probar.sh"}
+}
