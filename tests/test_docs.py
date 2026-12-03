@@ -107,12 +107,11 @@ class Docs(unittest.TestCase):
         self.assertIn('site/modos.html: nombra «oracle-factory fantasma», que no es un subcomando', lista)  # el texto sin etiquetas
         # Otra versión de Factory (no la de Clue, ni la del historial), en el README y en una página de la web.
         tmp = self.copia()
-        # publicada-a20: la versión corriente de las instrucciones de instalación es a20.
         self.cambiar(tmp, 'README.md', 'Esta descripción es la de `oracle-factory==0.1.0a22`.', 'Esta descripción es la de `oracle-factory==0.1.0a9`.')
-        self.cambiar(tmp, 'site/desde-cero.html', 'Usá la 0.1.0a21', 'Usá la 0.1.0a7')
+        self.cambiar(tmp, 'site/desde-cero.html', 'Usá la 0.1.0a22', 'Usá la 0.1.0a7')
         lista = docs_al_dia.problemas(tmp)
-        self.assertIn('README.md: nombra la versión 0.1.0a9; se admiten 0.1.0a21, 0.1.0a22', lista)
-        self.assertIn('site/desde-cero.html: nombra la versión 0.1.0a7; se admiten 0.1.0a21, 0.1.0a22', lista)
+        self.assertIn('README.md: nombra la versión 0.1.0a9; se admiten 0.1.0a22', lista)
+        self.assertIn('site/desde-cero.html: nombra la versión 0.1.0a7; se admiten 0.1.0a22', lista)
         self.assertEqual([p for p in lista if re.search(r'nombra la versión 0\.1\.0a(?:2|12)(?!\d)', p)], [])  # Clue y el historial no cuentan
         # El historial de versiones del README puede nombrar las anteriores; una plantilla, un
         # comando que no existe: la comprobación mira también docs/plantillas/.
@@ -122,7 +121,7 @@ class Docs(unittest.TestCase):
         self.assertEqual(docs_al_dia.problemas(tmp), [])
         with readme.open('a') as out:
             out.write('\n## Uso actual\nUsá Factory 0.2.0.\n')
-        self.assertIn('README.md: nombra la versión 0.2.0; se admiten 0.1.0a21, 0.1.0a22', docs_al_dia.problemas(tmp))
+        self.assertIn('README.md: nombra la versión 0.2.0; se admiten 0.1.0a22', docs_al_dia.problemas(tmp))
         tmp = self.copia()
         (tmp / 'docs/notas-de-version.md').write_text('# Notas de versión\nLa 0.1.0 agregó cosas.\n')
         self.assertEqual(docs_al_dia.problemas(tmp), [])
@@ -134,7 +133,7 @@ class Docs(unittest.TestCase):
             with self.subTest(version=version):
                 tmp = self.copia()
                 self.cambiar(tmp, 'README.md', 'Esta descripción es la de `oracle-factory==0.1.0a22`.', f'Esta descripción es la de `oracle-factory=={version}`.')
-                self.assertIn(f'README.md: nombra la versión {version}; se admiten 0.1.0a21, 0.1.0a22', docs_al_dia.problemas(tmp))
+                self.assertIn(f'README.md: nombra la versión {version}; se admiten 0.1.0a22', docs_al_dia.problemas(tmp))
         tmp = self.copia()
         self.cambiar(tmp, 'pyproject.toml', 'version = "0.1.0a22"', 'version = "0.2.0"')
         self.cambiar(tmp, 'README.md', 'Esta descripción es la de `oracle-factory==0.1.0a22`.', 'Esta descripción es la de `oracle-factory==0.3.0`.')

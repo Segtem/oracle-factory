@@ -1,4 +1,9 @@
-# Oracle Factory 0.1.0a22 (en preparación)
+# Sin publicar
+
+- [Destino de ejemplo con Alchemy](examples/alchemy-worker/README.md) para desplegar un Worker de Cloudflare, consultar el
+  commit que corre y volver al anterior. El piloto verificó el despliegue y la reversión en Cloudflare.
+
+# Oracle Factory 0.1.0a22
 
 La 0.1.0a22 reúne lo integrado en `main` desde la 0.1.0a21: lo que pidió Factory Code para trabajar sobre el mismo núcleo que el
 tablero de VS Code y el plugin de Orca, sin leer `.factory/` por su cuenta.
@@ -13,6 +18,12 @@ tablero de VS Code y el plugin de Orca, sin leer `.factory/` por su cuenta.
   `factory.cambio.abrir` abre un cambio solo en su propio editor (desde la paleta, el código o el menú de cada cambio).
 - **Un revisor local.** La guía de agentes explica cómo sumar un modelo que corre en la máquina (por ejemplo Bonsai 2.5 27B) como
   revisor local, y qué cuidar: otra familia de modelo, un pedido por vez al mismo servidor, la memoria de la GPU y los permisos.
+- **Publicada.** En PyPI como `oracle-factory==0.1.0a22` y en GitHub con el tag `v0.1.0a22` sobre `f31f287e` y su
+  [prerelease](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a22). Los SHA-256 del wheel y el sdist coinciden
+  entre PyPI y GitHub. El tercer hash corresponde a la VSIX 0.7.0 de GitHub.
+  - Wheel `ed9060dcb11a900dee547ba72fd4db58873b12d766871cbc4f75862deadd0f4f`
+  - Sdist `33efefc59409c993d5d5d212692df7ed8c49f5cac3c8b5359643f7ce8a132fd1`
+  - VSIX `010366d92033d35b0c343afbd0848d203897f5692e8a527bafa7ca122dbed045`
 
 # Oracle Factory 0.1.0a21
 

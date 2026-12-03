@@ -72,14 +72,16 @@ class Notas(unittest.TestCase):
     def test_vh2_la_primera_seccion_es_sin_publicar_y_nombra_lo_nuevo(self):
         texto = (SOURCE / 'NOTAS-DE-RELEASE.md').read_text(encoding='utf-8')
         titulos = re.findall(r'(?m)^# (.+)$', texto)
-        # Mientras se prepara una versión, lo sin publicar es su sección «en preparación» (como en entrega-a20); publicada-a21
-        # vuelve a poner «Sin publicar» vacía arriba.
+        # Mientras se prepara una versión, lo sin publicar es su sección «en preparación».
         self.assertIn(titulos[0], ('Sin publicar', f'Oracle Factory {__version__} (en preparación)'))
         self.assertTrue(titulos[1].startswith('Oracle Factory '), titulos[:2])
         seccion = '\n# '.join(texto.split('\n# ', 3)[:2])
-        for novedad in ('A4-01', 'proyecto --json', 'modo restringido', 'VSIX 0.6.0', 'Publicada.'):
+        for novedad in ('revisores --json', 'proyecto --json', '0.7.0', 'revisor local', 'Publicada.'):
             with self.subTest(novedad=novedad):
                 self.assertIn(novedad, seccion)
+        a21 = texto.split('\n# Oracle Factory 0.1.0a21\n', 1)[1].split('\n# Oracle Factory ', 1)[0]
+        for novedad in ('A4-01', 'proyecto --json', 'modo restringido', 'VSIX 0.6.0', 'Publicada.'):
+            self.assertIn(novedad, a21)
         a19 = texto.split('\n# Oracle Factory 0.1.0a19\n', 1)[1].split('\n# Oracle Factory ', 1)[0]
         for novedad in ('conectar', 'sincronizar', 'migrar --almacen', '.oracle-factory-almacen', 'verificar-almacen.yml',
                         'pendientes_de_union', "'.[dev]'"):

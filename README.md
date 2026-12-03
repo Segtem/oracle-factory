@@ -12,6 +12,7 @@ La 0.1.0a22 abre Factory a otras interfaces sobre el mismo núcleo: `revisores -
 `esfuerzo`, que ahora un revisor puede declarar), `proyecto --json` dice de qué cambio es el checkout, y la extensión de VS Code
 tiene su lugar en la barra de actividad y abre un cambio en su propio editor. La guía explica cómo sumar un revisor
 local.
+Está publicada en PyPI y en [GitHub](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a22).
 
 Es una CLI local con un flujo visible en Git, una extensión de VS Code con un tablero de comando, y un servidor MCP para que un agente consulte el
 proyecto sin cambiar nada versionado (`preguntar` escribe su caché local). No empuja el producto ni publica ramas: sólo `sincronizar`, corrido por una persona, sube el almacén de registros. El código y las
