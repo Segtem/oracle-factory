@@ -1,4 +1,5 @@
 """Casos de contrato de la candidata a23 y de sus artefactos."""
+from contextlib import redirect_stdout
 import importlib
 import io
 import json
@@ -7,6 +8,7 @@ import tarfile
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 
 from oracle_factory import __version__
 from tools import docs_al_dia
@@ -117,7 +119,21 @@ class EntregaA23(unittest.TestCase):
         herramienta = probador()
         obs = dict(registro["observaciones"], archivos_del_wheel=list(herramienta.anterior.OBLIGATORIOS))
         obs["vsix"] = dict(obs["vsix"], sha256="a" * 64)
-        self.assertIn("el SHA-256 de la VSIX no coincide con la publicada en a22", herramienta.validar(obs))
+        error = "el SHA-256 de la VSIX no coincide con la publicada en a22"
+        self.assertIn(error, herramienta.validar(obs))
+        dist = self.entrega() / "dist"
+        artefactos = {tipo: dist / registro["archivos"][tipo] for tipo in ("wheel", "sdist")}
+        artefactos.update({f"{tipo}_sha256": registro["hashes"][tipo] for tipo in artefactos})
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as stdout, \
+                patch.object(herramienta.base, "construir", return_value=artefactos), \
+                patch.object(herramienta.base, "instalar", return_value=(None, None)), \
+                patch.object(herramienta.anterior, "observar", return_value=obs), \
+                patch.object(herramienta.anterior, "armar_vsix", return_value=obs["vsix"]):
+            self.assertEqual(herramienta.main(["--salida", tmp]), 1)
+            fallido = json.loads((Path(tmp) / "registro.json").read_text())
+            self.assertFalse(fallido["ok"])
+            self.assertIn(error, fallido["problemas"])
+            self.assertIn("CON PROBLEMAS", stdout.getvalue())
 
     def test_ec4_el_registro_existente_se_conserva(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -127,8 +143,10 @@ class EntregaA23(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 probador().main(["--salida", str(salida)])
             self.assertEqual(ruta.read_bytes(), b"registro anterior")
+            self.assertFalse((salida / "dist").exists())
             ruta.unlink()
             ruta.symlink_to(salida / "ausente")
             with self.assertRaises(FileExistsError):
                 probador().main(["--salida", str(salida)])
             self.assertTrue(ruta.is_symlink())
+            self.assertFalse((salida / "dist").exists())
