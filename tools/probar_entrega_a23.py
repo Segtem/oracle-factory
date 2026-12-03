@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path, PurePosixPath
 import sys
 import tarfile
@@ -24,7 +25,12 @@ OBLIGATORIOS = tuple(ALCHEMY + nombre for nombre in (
 
 def archivos_alchemy(sdist: Path, raiz: Path = ROOT) -> dict[str, bool]:
     """Comprueba el contenido del ejemplo en el sdist sin extraer archivos al disco."""
-    iguales = dict.fromkeys(OBLIGATORIOS, False)
+    esperados = set(OBLIGATORIOS)
+    for carpeta, directorios, archivos in os.walk(raiz / ALCHEMY):
+        directorios[:] = [d for d in directorios if d not in {".alchemy", "node_modules"}]
+        esperados.update((Path(carpeta) / nombre).relative_to(raiz).as_posix()
+                         for nombre in archivos if not nombre.startswith(".alchemy-"))
+    iguales = dict.fromkeys(sorted(esperados), False)
     with tarfile.open(sdist, "r:gz") as tar:
         for miembro in tar:
             nombre = "/".join(PurePosixPath(miembro.name).parts[1:])
@@ -36,8 +42,9 @@ def archivos_alchemy(sdist: Path, raiz: Path = ROOT) -> dict[str, bool]:
 
 def validar(obs: dict) -> list[str]:
     problemas = anterior.validar(obs, version=VERSION)
-    for nombre in OBLIGATORIOS:
-        if not obs["archivos_alchemy"].get(nombre):
+    esperados = dict.fromkeys(OBLIGATORIOS, False) | obs["archivos_alchemy"]
+    for nombre, coincide in esperados.items():
+        if not coincide:
             problemas.append(f"el sdist no trae {nombre} con el contenido del candidato")
     if obs["vsix"]["sha256"] != VSIX_SHA256:
         problemas.append("el SHA-256 de la VSIX no coincide con la publicada en a22")

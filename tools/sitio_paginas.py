@@ -19,6 +19,7 @@ PAGINAS = [
 ]
 ANCLAS = [("formas", "Cuatro caminos"), ("recorrido", "El recorrido"), ("herramientas", "El kit"), ("jugar", "Jugá"), ("novedades", "Qué trae")]
 DOCS = "https://github.com/Segtem/oracle-factory/blob/main/docs/"
+DOCS_PUBLICADAS = {"instalacion", "tutorial-buscaminas", "ejemplos-cortos", "colaboracion"}
 GRUPOS = {"empezar": ["instalacion", "tutorial-buscaminas", "ejemplos-cortos", "estructura", "agentes", "modos", "firmas"], "varios": ["colaboracion", "tablero", "revision-guiada"],
           "calidad": ["tests", "lista-previa", "puerta", "ci", "despliegue", "procedencia"], "consultar": ["conocimiento", "trazabilidad"]}
 TABLA = ["index.html"] + [f for f, _, _ in PAGINAS]
@@ -99,12 +100,17 @@ def problemas_de_documentacion(raiz: Path) -> list[str]:
     if not pagina.is_file():
         return ["falta site/documentacion.html"]
     texto = pagina.read_text(encoding="utf-8")
+    guia = raiz / "site" / "desde-cero.html"
+    version = re.search(r"oracle-factory==(\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?)\b",
+                        guia.read_text(encoding="utf-8") if guia.is_file() else "")
+    docs_publicadas = DOCS.replace("/blob/main/", f"/blob/v{version[1]}/") if version else DOCS
     listadas = re.findall(r'<a [^>]*data-doc="([^"]+)"[^>]*>([^<]*)</a>', texto)
     for entrada in re.findall(r'<li>(<a [^>]*data-doc="[^"]+"[^>]*>[^<]*</a>.*?)</li>', texto, re.S):
         nombre = re.search(r'data-doc="([^"]+)"', entrada)[1]
         href = re.search(r'href="([^"]*)"', entrada)
-        if not href or href[1] != f"{DOCS}{nombre}.md":
-            salida_href.append(f"documentacion.html: el enlace de docs/{nombre}.md debe ser {DOCS}{nombre}.md, no {href[1] if href else 'ninguno'}")
+        esperado = f"{docs_publicadas if nombre in DOCS_PUBLICADAS else DOCS}{nombre}.md"
+        if not href or href[1] != esperado:
+            salida_href.append(f"documentacion.html: el enlace de docs/{nombre}.md debe ser {esperado}, no {href[1] if href else 'ninguno'}")
         frase = re.sub(r"<[^>]+>", "", entrada.split("</a>", 1)[1]).strip()
         if len(frase) < 30:
             salida_href.append(f"documentacion.html: falta la frase de docs/{nombre}.md (al menos 30 caracteres)")

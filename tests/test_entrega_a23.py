@@ -4,6 +4,8 @@ import importlib
 import io
 import json
 from pathlib import Path
+import re
+import shutil
 import tarfile
 import tempfile
 import tomllib
@@ -11,7 +13,7 @@ import unittest
 from unittest.mock import patch
 
 from oracle_factory import __version__
-from tools import docs_al_dia
+from tools import docs_al_dia, sitio_paginas
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.0a23"
@@ -60,6 +62,23 @@ class EntregaA23(unittest.TestCase):
         for nombre in ("site/index.html", "site/desde-cero.html"):
             self.assertIn("oracle-factory==0.1.0a22", (ROOT / nombre).read_text())
             self.assertNotIn(f"oracle-factory=={VERSION}", (ROOT / nombre).read_text())
+        urls = []
+        for pagina in (ROOT / "site").glob("*.html"):
+            urls.extend(re.findall(r'github\.com/Segtem/oracle-factory/blob/([^/]+)/docs/'
+                                   r'(instalacion|tutorial-buscaminas|ejemplos-cortos|colaboracion)\.md',
+                                   pagina.read_text()))
+        self.assertEqual({guia for _, guia in urls}, {"instalacion", "tutorial-buscaminas", "ejemplos-cortos", "colaboracion"})
+        self.assertEqual({ref for ref, _ in urls}, {"v0.1.0a22"})
+        self.assertEqual(sitio_paginas.problemas_de_documentacion(ROOT), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            raiz = Path(tmp)
+            shutil.copytree(ROOT / "site", raiz / "site")
+            shutil.copytree(ROOT / "docs", raiz / "docs")
+            indice = raiz / "site/documentacion.html"
+            indice.write_text(indice.read_text().replace("/blob/v0.1.0a22/docs/instalacion.md",
+                                                        "/blob/main/docs/instalacion.md", 1))
+            problemas = sitio_paginas.problemas_de_documentacion(raiz)
+            self.assertTrue(any("instalacion.md debe ser" in p and "/blob/v0.1.0a22/" in p for p in problemas), problemas)
         self.assertEqual(docs_al_dia.problemas(ROOT), [])
 
     def test_ec2_wheel_instalado_en_un_entorno_aislado(self):
@@ -91,6 +110,16 @@ class EntregaA23(unittest.TestCase):
         self.assertEqual(registro["observaciones"]["archivos_alchemy"], esperados)
         self.assertEqual(probador().archivos_alchemy(ruta), esperados)
         with tempfile.TemporaryDirectory() as tmp:
+            copia = Path(tmp)
+            ejemplo = copia / EJEMPLO
+            shutil.copytree(ROOT / EJEMPLO, ejemplo)
+            (ejemplo / "tsconfig.json").write_text("{}")
+            (ejemplo / ".alchemy-url").write_text("salida local")
+            (ejemplo / "node_modules").mkdir()
+            (ejemplo / "node_modules/dependencia.js").write_text("archivo instalado")
+            self.assertEqual(probador().archivos_alchemy(ruta, raiz=copia),
+                             dict(esperados, **{EJEMPLO + "tsconfig.json": False}))
+        with tempfile.TemporaryDirectory() as tmp:
             incompleto = Path(tmp) / "incompleto.tar.gz"
             with tarfile.open(incompleto, "w:gz") as tar:
                 datos = b"{}"
@@ -101,8 +130,9 @@ class EntregaA23(unittest.TestCase):
         self.assertEqual(faltan, dict.fromkeys(esperados, False))
         herramienta = probador()
         obs = dict(registro["observaciones"], archivos_del_wheel=list(herramienta.anterior.OBLIGATORIOS))
-        obs["archivos_alchemy"] = dict(esperados, **{EJEMPLO + "package-lock.json": False})
-        self.assertIn(f"el sdist no trae {EJEMPLO}package-lock.json con el contenido del candidato", herramienta.validar(obs))
+        for nombre in ("package-lock.json", "tsconfig.json"):
+            obs["archivos_alchemy"] = dict(esperados, **{EJEMPLO + nombre: False})
+            self.assertIn(f"el sdist no trae {EJEMPLO}{nombre} con el contenido del candidato", herramienta.validar(obs))
 
     def test_ec4_registro_completo_y_vsix_identica(self):
         registro = self.registro()

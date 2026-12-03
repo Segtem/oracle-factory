@@ -7,8 +7,8 @@ import tempfile
 import tomllib
 import unittest
 
-from tools import docs_al_dia
 from oracle_factory import __version__
+from tools import docs_al_dia
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.0a22"
@@ -18,7 +18,6 @@ def probador():
     return importlib.import_module("tools.probar_entrega_a22")
 
 
-@unittest.skipUnless(__version__ == VERSION, "la candidata a22 se construye sobre su propia versión")
 class EntregaA22(unittest.TestCase):
     _entrega = None
 
@@ -33,8 +32,8 @@ class EntregaA22(unittest.TestCase):
             cls.addClassCleanup(limpiar)
             salida = Path(temporal.name) / "entrega"
             cls._entrega = salida
-            if probador().main(["--salida", str(salida)]) != 0:
-                raise AssertionError("el probador de la entrega a22 falló")
+            if probador().main(["--salida", str(salida)], version=__version__) != 0:
+                raise AssertionError(f"el probador a22 falló con la versión {__version__}")
         return cls._entrega
 
     def registro(self):
@@ -42,11 +41,9 @@ class EntregaA22(unittest.TestCase):
 
     # --- ec1: la versión es a22 y las notas dicen qué trae -----------------------------------------------------------------
     def test_ec1_version_metadatos_cli_lock_y_notas(self):
-        import oracle_factory
-        self.assertEqual(tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"], VERSION)
-        self.assertEqual(oracle_factory.__version__, VERSION)
+        self.assertEqual(tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"], __version__)
         [propio] = [p for p in tomllib.loads((ROOT / "uv.lock").read_text())["package"] if p["name"] == "oracle-factory"]
-        self.assertEqual(propio["version"], VERSION)
+        self.assertEqual(propio["version"], __version__)
         notas = (ROOT / "NOTAS-DE-RELEASE.md").read_text(encoding="utf-8")
         encabezado = next(e for e in (f"# Oracle Factory {VERSION} (en preparación)\n", f"# Oracle Factory {VERSION}\n") if e in notas)
         seccion = notas.split(encabezado, 1)[1].split("\n# Oracle Factory ", 1)[0]
@@ -59,27 +56,27 @@ class EntregaA22(unittest.TestCase):
         registro = self.registro()
         obs = registro["observaciones"]
         self.assertTrue(registro["ok"], registro["problemas"])
-        self.assertEqual(obs["cli_version"], {"rc": 0, "salida": f"oracle-factory {VERSION}"})
+        self.assertEqual(obs["cli_version"], {"rc": 0, "salida": f"oracle-factory {__version__}"})
         self.assertFalse(obs["importacion"]["desde_el_checkout"])
-        self.assertEqual(obs["proyecto"], {"rc": 0, "esquema": "oracle-factory.proyecto/1", "version": VERSION})
+        self.assertEqual(obs["proyecto"], {"rc": 0, "esquema": "oracle-factory.proyecto/1", "version": __version__})
         self.assertEqual(obs["revisores"], {"rc": 0, "esquema": "oracle-factory.revisores/1", "en_contratos": True})
-        self.assertEqual(registro["descripcion_pide"], [VERSION])
+        self.assertEqual(registro["descripcion_pide"], [__version__])
 
     def test_ec2_sin_revisores_se_rechaza(self):
         herramienta = probador()
         bien = dict(self.registro()["observaciones"], vsix=self.registro()["vsix"],
                     archivos_del_wheel=list(herramienta.OBLIGATORIOS))  # el registro guarda la cantidad, no la lista
-        self.assertEqual(herramienta.validar(bien), [])
+        self.assertEqual(herramienta.validar(bien, version=__version__), [])
         # Cada condición por separado alcanza para rechazar.
         for clave, valor, texto in (
                 ("revisores", {"rc": 2, "esquema": None, "en_contratos": False}, "revisores --json"),
                 ("revisores", {"rc": 0, "esquema": "oracle-factory.revisores/1", "en_contratos": False}, "revisores --json"),
-                ("proyecto", {"rc": 1, "esquema": "oracle-factory.proyecto/1", "version": VERSION}, "proyecto --json"),
+                ("proyecto", {"rc": 1, "esquema": "oracle-factory.proyecto/1", "version": __version__}, "proyecto --json"),
                 ("proyecto", {"rc": 0, "esquema": "oracle-factory.proyecto/1", "version": "0.1.0a21"}, "proyecto --json"),
                 ("vsix", dict(bien["vsix"], contenedor=False), "VSIX"),
                 ("vsix", dict(bien["vsix"], version="0.6.0"), "VSIX")):
             with self.subTest(clave=clave, valor=valor):
-                self.assertTrue(any(texto in p for p in herramienta.validar(dict(bien, **{clave: valor}))))
+                self.assertTrue(any(texto in p for p in herramienta.validar(dict(bien, **{clave: valor}), version=__version__)))
 
     # --- ec3: la VSIX 0.7.0 --------------------------------------------------------------------------------------------
     def test_ec3_la_vsix_de_la_entrega(self):
@@ -112,7 +109,7 @@ class EntregaA22(unittest.TestCase):
     def test_ec4_registro_con_hashes_y_sin_sobrescribir(self):
         herramienta = probador()
         registro = self.registro()
-        self.assertEqual(registro["version"], VERSION)
+        self.assertEqual(registro["version"], __version__)
         self.assertIs(registro["publicada"], False)
         self.assertEqual(herramienta.problemas_del_registro(registro), [])
         for tipo in ("wheel", "sdist"):

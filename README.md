@@ -9,7 +9,7 @@ Factory lo corre sobre un checkout limpio del commit y registra lo que dio, así
 declaró alguien a mano. El sensor sigue siendo código del proyecto, escrito por quien trabaja: no es una medida independiente.
 
 La 0.1.0a23 incorpora un [ejemplo de despliegue con Alchemy](https://github.com/Segtem/oracle-factory/tree/main/examples/alchemy-worker).
-El piloto verificó dos despliegues de un Worker de Cloudflare, la consulta del commit en `/version` y la reversión al commit anterior.
+El piloto verificó el despliegue de un Worker de Cloudflare, la consulta del commit en `/version` y la reversión al commit anterior.
 
 Es una CLI local con un flujo visible en Git, una extensión de VS Code con un tablero de comando, y un servidor MCP para que un agente consulte el
 proyecto sin cambiar nada versionado (`preguntar` escribe su caché local). No empuja el producto ni publica ramas: sólo `sincronizar`, corrido por una persona, sube el almacén de registros. El código y las

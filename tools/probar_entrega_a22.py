@@ -126,7 +126,7 @@ def problemas_del_registro(reg: dict) -> list[str]:
     return p
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, version: str = VERSION) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", type=Path, default=Path.home() / "Dev/oracle-tmp/entrega-a22")
     args = parser.parse_args(argv)
@@ -134,15 +134,15 @@ def main(argv=None) -> int:
     registro_path = salida / "registro.json"
     if registro_path.exists() or registro_path.is_symlink():
         raise FileExistsError(f"no se sobrescribe el registro existente: {registro_path}")
-    artefactos = base.construir(salida / "dist", raiz=ROOT, version=VERSION)
+    artefactos = base.construir(salida / "dist", raiz=ROOT, version=version)
     with tempfile.TemporaryDirectory(prefix="entrega-a22-") as tmp:
         factory, python = base.instalar(Path(tmp) / "venv", artefactos["wheel"])
         trabajo = Path(tmp) / "trabajo"
         trabajo.mkdir()
         obs = observar(artefactos["wheel"], factory, python, trabajo)
     obs["vsix"] = armar_vsix(salida / "dist")
-    problemas = validar(obs)
-    registro = base.registro(artefactos, obs, problemas, version=VERSION)
+    problemas = validar(obs, version=version)
+    registro = base.registro(artefactos, obs, problemas, version=version)
     registro["archivos_obligatorios"] = [p for p in OBLIGATORIOS if p in obs["archivos_del_wheel"]]
     registro["descripcion_pide"] = obs["descripcion_pide"]
     registro["vsix"] = obs["vsix"]
@@ -151,7 +151,7 @@ def main(argv=None) -> int:
     registro["ok"] = not problemas
     with registro_path.open("x", encoding="utf-8") as archivo:
         archivo.write(json.dumps(registro, ensure_ascii=False, indent=2) + "\n")
-    print(f"Entrega {VERSION}: {'ok' if not problemas else 'CON PROBLEMAS'}; wheel {registro['hashes']['wheel'][:12]}, "
+    print(f"Entrega {version}: {'ok' if not problemas else 'CON PROBLEMAS'}; wheel {registro['hashes']['wheel'][:12]}, "
           f"sdist {registro['hashes']['sdist'][:12]}, VSIX {obs['vsix']['sha256'][:12]}; registro en {registro_path}")
     for problema in problemas:
         print(f"  - {problema}")
