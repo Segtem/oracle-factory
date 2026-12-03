@@ -1,4 +1,4 @@
-# Instalar Oracle Factory 0.1.0a23 y su extensión de VS Code
+# Instalar Oracle Factory y su extensión de VS Code
 
 Necesitás [Git](https://git-scm.com/install/) y [uv](https://docs.astral.sh/uv/getting-started/installation/). `uv` puede instalar Python 3.13 por vos; Factory requiere Python 3.11 o posterior. La CLI funciona sola desde la terminal. El complemento de VS Code es opcional y muestra el tablero del proyecto.
 

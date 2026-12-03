@@ -1,4 +1,4 @@
-# Buscaminas desde cero con Factory 0.1.0a23
+# Buscaminas desde cero con Factory
 
 Vas a construir un Buscaminas de terminal de 5 × 5 desde una carpeta vacía, sin clonar Factory. El tablero tiene cinco minas fijas: así podés conocer el resultado esperado antes de escribir código. Al terminar tendrás un juego ejecutable, pruebas, hechos del sensor, una revisión y un cambio cerrado por Factory. No hace falta contratar un revisor de IA.
 
