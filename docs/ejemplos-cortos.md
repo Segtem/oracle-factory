@@ -1,6 +1,6 @@
 # Tres ejemplos cortos para entender qué aporta Factory
 
-Estos ejercicios usan Factory 0.1.0a22, Python 3.11 o posterior y Git. Cada carpeta es un proyecto de práctica independiente: una regla, dos pruebas y un sensor con un caso observable. Podés ejecutarlos en unos minutos sin clonar Factory. El [tutorial de Buscaminas](tutorial-buscaminas.md) muestra cada menú y decisión de un cambio completo.
+Estos ejercicios usan Factory 0.1.0a23, Python 3.11 o posterior y Git. Cada carpeta es un proyecto de práctica independiente: una regla, dos pruebas y un sensor con un caso observable. Podés ejecutarlos en unos minutos sin clonar Factory. El [tutorial de Buscaminas](tutorial-buscaminas.md) muestra cada menú y decisión de un cambio completo.
 
 | Ejercicio | Regla que importa | Qué conserva Factory |
 | --- | --- | --- |

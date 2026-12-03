@@ -94,18 +94,18 @@ def observar(wheel: Path, factory: Path, python: Path, trabajo: Path) -> dict:
     return obs
 
 
-def validar(obs: dict) -> list[str]:
-    problemas = base.validar(obs, VERSION)
+def validar(obs: dict, version: str = VERSION) -> list[str]:
+    problemas = base.validar(obs, version)
     for archivo in OBLIGATORIOS:
         if archivo not in obs.get("archivos_del_wheel", []):
             problemas.append(f"el wheel no trae {archivo}")
-    for otra in [v for v in obs.get("descripcion_pide", []) if v != VERSION]:
-        problemas.append(f"la descripción del wheel pide instalar oracle-factory=={otra}, y el wheel es {VERSION}")
+    for otra in [v for v in obs.get("descripcion_pide", []) if v != version]:
+        problemas.append(f"la descripción del wheel pide instalar oracle-factory=={otra}, y el wheel es {version}")
     if not obs.get("descripcion_pide"):
         problemas.append("la descripción del wheel no dice qué versión instalar")
     proyecto = obs.get("proyecto") or {}
-    if proyecto.get("rc") != 0 or proyecto.get("esquema") != ESQUEMA_PROYECTO or proyecto.get("version") != VERSION:
-        problemas.append(f"proyecto --json no responde desde la instalación con {ESQUEMA_PROYECTO} y {VERSION}: {proyecto}")
+    if proyecto.get("rc") != 0 or proyecto.get("esquema") != ESQUEMA_PROYECTO or proyecto.get("version") != version:
+        problemas.append(f"proyecto --json no responde desde la instalación con {ESQUEMA_PROYECTO} y {version}: {proyecto}")
     revisores = obs.get("revisores") or {}
     if revisores.get("rc") != 0 or revisores.get("esquema") != ESQUEMA_REVISORES or not revisores.get("en_contratos"):
         problemas.append(f"revisores --json no responde con {ESQUEMA_REVISORES} declarado en contratos: {revisores}")
@@ -126,7 +126,7 @@ def problemas_del_registro(reg: dict) -> list[str]:
     return p
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, version: str = VERSION) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--salida", type=Path, default=Path.home() / "Dev/oracle-tmp/entrega-a22")
     args = parser.parse_args(argv)
@@ -134,15 +134,15 @@ def main(argv=None) -> int:
     registro_path = salida / "registro.json"
     if registro_path.exists() or registro_path.is_symlink():
         raise FileExistsError(f"no se sobrescribe el registro existente: {registro_path}")
-    artefactos = base.construir(salida / "dist", raiz=ROOT, version=VERSION)
+    artefactos = base.construir(salida / "dist", raiz=ROOT, version=version)
     with tempfile.TemporaryDirectory(prefix="entrega-a22-") as tmp:
         factory, python = base.instalar(Path(tmp) / "venv", artefactos["wheel"])
         trabajo = Path(tmp) / "trabajo"
         trabajo.mkdir()
         obs = observar(artefactos["wheel"], factory, python, trabajo)
     obs["vsix"] = armar_vsix(salida / "dist")
-    problemas = validar(obs)
-    registro = base.registro(artefactos, obs, problemas, version=VERSION)
+    problemas = validar(obs, version=version)
+    registro = base.registro(artefactos, obs, problemas, version=version)
     registro["archivos_obligatorios"] = [p for p in OBLIGATORIOS if p in obs["archivos_del_wheel"]]
     registro["descripcion_pide"] = obs["descripcion_pide"]
     registro["vsix"] = obs["vsix"]
@@ -151,7 +151,7 @@ def main(argv=None) -> int:
     registro["ok"] = not problemas
     with registro_path.open("x", encoding="utf-8") as archivo:
         archivo.write(json.dumps(registro, ensure_ascii=False, indent=2) + "\n")
-    print(f"Entrega {VERSION}: {'ok' if not problemas else 'CON PROBLEMAS'}; wheel {registro['hashes']['wheel'][:12]}, "
+    print(f"Entrega {version}: {'ok' if not problemas else 'CON PROBLEMAS'}; wheel {registro['hashes']['wheel'][:12]}, "
           f"sdist {registro['hashes']['sdist'][:12]}, VSIX {obs['vsix']['sha256'][:12]}; registro en {registro_path}")
     for problema in problemas:
         print(f"  - {problema}")
