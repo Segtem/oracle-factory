@@ -1,7 +1,11 @@
-# Sin publicar
+# Oracle Factory 0.1.0a23 (en preparación)
+
+La a23 reúne lo integrado desde la 0.1.0a22.
 
 - [Destino de ejemplo con Alchemy](examples/alchemy-worker/README.md) para desplegar un Worker de Cloudflare, consultar el
   commit que corre y volver al anterior. El piloto verificó el despliegue y la reversión en Cloudflare.
+- **Paquete fuente completo.** El sdist conserva el ejemplo de Alchemy con su stack, scripts y lock de npm.
+- **La web y las notas de a22** ya muestran esa publicación. La extensión sigue en la versión 0.7.0.
 
 # Oracle Factory 0.1.0a22
 

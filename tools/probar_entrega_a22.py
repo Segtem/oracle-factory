@@ -94,18 +94,18 @@ def observar(wheel: Path, factory: Path, python: Path, trabajo: Path) -> dict:
     return obs
 
 
-def validar(obs: dict) -> list[str]:
-    problemas = base.validar(obs, VERSION)
+def validar(obs: dict, version: str = VERSION) -> list[str]:
+    problemas = base.validar(obs, version)
     for archivo in OBLIGATORIOS:
         if archivo not in obs.get("archivos_del_wheel", []):
             problemas.append(f"el wheel no trae {archivo}")
-    for otra in [v for v in obs.get("descripcion_pide", []) if v != VERSION]:
-        problemas.append(f"la descripción del wheel pide instalar oracle-factory=={otra}, y el wheel es {VERSION}")
+    for otra in [v for v in obs.get("descripcion_pide", []) if v != version]:
+        problemas.append(f"la descripción del wheel pide instalar oracle-factory=={otra}, y el wheel es {version}")
     if not obs.get("descripcion_pide"):
         problemas.append("la descripción del wheel no dice qué versión instalar")
     proyecto = obs.get("proyecto") or {}
-    if proyecto.get("rc") != 0 or proyecto.get("esquema") != ESQUEMA_PROYECTO or proyecto.get("version") != VERSION:
-        problemas.append(f"proyecto --json no responde desde la instalación con {ESQUEMA_PROYECTO} y {VERSION}: {proyecto}")
+    if proyecto.get("rc") != 0 or proyecto.get("esquema") != ESQUEMA_PROYECTO or proyecto.get("version") != version:
+        problemas.append(f"proyecto --json no responde desde la instalación con {ESQUEMA_PROYECTO} y {version}: {proyecto}")
     revisores = obs.get("revisores") or {}
     if revisores.get("rc") != 0 or revisores.get("esquema") != ESQUEMA_REVISORES or not revisores.get("en_contratos"):
         problemas.append(f"revisores --json no responde con {ESQUEMA_REVISORES} declarado en contratos: {revisores}")

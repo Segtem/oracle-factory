@@ -8,6 +8,7 @@ import tomllib
 import unittest
 
 from tools import docs_al_dia
+from oracle_factory import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.0a22"
@@ -17,6 +18,7 @@ def probador():
     return importlib.import_module("tools.probar_entrega_a22")
 
 
+@unittest.skipUnless(__version__ == VERSION, "la candidata a22 se construye sobre su propia versión")
 class EntregaA22(unittest.TestCase):
     _entrega = None
 

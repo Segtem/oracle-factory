@@ -2,6 +2,13 @@ include fabrica.py
 include NOTAS-DE-RELEASE.md
 recursive-include tests *.py *.cjs
 recursive-include examples *.py *.md *.oracle
+include examples/alchemy-worker/.gitignore
+include examples/alchemy-worker/alchemy.run.ts
+include examples/alchemy-worker/destinos.json
+include examples/alchemy-worker/package-lock.json
+include examples/alchemy-worker/package.json
+recursive-include examples/alchemy-worker/src *.ts
+recursive-include examples/alchemy-worker/tools *.sh
 recursive-include site *.html *.css *.js *.svg
 recursive-include tools *.py
 recursive-include docs *.md
