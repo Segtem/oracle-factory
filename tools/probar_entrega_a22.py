@@ -14,6 +14,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from oracle_factory import __version__  # noqa: E402
+from tools.docs_al_dia import versiones_admitidas  # noqa: E402
 from tools import probar_entrega_a19 as base  # noqa: E402
 from tools import probar_entrega_a20 as a20  # noqa: E402
 from tools import probar_entrega_a21 as a21  # noqa: E402
@@ -24,7 +26,6 @@ ESQUEMA_PROYECTO = "oracle-factory.proyecto/1"
 ESQUEMA_REVISORES = "oracle-factory.revisores/1"
 VSIX_VERSION = "0.7.0"
 VSIX = f"oracle-factory-{VSIX_VERSION}.vsix"
-VSIX_URL = f"releases/download/v{VERSION}/{VSIX}"
 GUIAS_VSIX = ("docs/instalacion.md", "docs/tablero.md")
 sha256 = base.sha256
 descripcion_del_wheel = a21.descripcion_del_wheel
@@ -64,12 +65,14 @@ def problemas_de_las_guias(sha: str, textos: dict | None = None) -> list[str]:
     """Las guías que instalan la extensión nombran la VSIX de la entrega, su descarga desde la release y su SHA-256."""
     if textos is None:
         textos = {n: (ROOT / n).read_text(encoding="utf-8") for n in GUIAS_VSIX}
+    publicada = next(iter(versiones_admitidas(ROOT, __version__) - {__version__}), __version__)
+    url = f"releases/download/v{publicada}/{VSIX}"
     salida = []
     for nombre, texto in textos.items():
         for vieja in sorted(set(re.findall(r"oracle-factory-(\d+\.\d+\.\d+)\.vsix", texto)) - {VSIX_VERSION}):
             salida.append(f"{nombre}: nombra la VSIX {vieja}; la de la entrega es {VSIX_VERSION}")
-        if VSIX_URL not in texto:
-            salida.append(f"{nombre}: no descarga la VSIX desde {VSIX_URL}")
+        if url not in texto:
+            salida.append(f"{nombre}: no descarga la VSIX desde {url}")
         if sha not in texto:
             salida.append(f"{nombre}: no dice el SHA-256 de la VSIX ({sha[:12]}…)")
     return salida

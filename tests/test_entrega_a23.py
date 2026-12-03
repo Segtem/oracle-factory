@@ -52,33 +52,38 @@ class EntregaA23(unittest.TestCase):
         [paquete] = [p for p in tomllib.loads((ROOT / "uv.lock").read_text())["package"] if p["name"] == "oracle-factory"]
         self.assertEqual(paquete["version"], VERSION)
         notas = (ROOT / "NOTAS-DE-RELEASE.md").read_text()
-        self.assertIn(f"# Oracle Factory {VERSION} (en preparación)\n", notas)
-        a23 = notas.split("\n# Oracle Factory ", 1)[0]
+        publicada = f"# Oracle Factory {VERSION}\n"
+        encabezado = publicada if publicada in notas else f"# Oracle Factory {VERSION} (en preparación)\n"
+        self.assertIn(encabezado, notas)
+        a23 = notas.split(encabezado, 1)[1].split("\n# Oracle Factory ", 1)[0]
         for palabra in ("Alchemy", "Cloudflare", "reversión"):
             self.assertIn(palabra, a23)
         for nombre in ("README.md", "docs/instalacion.md"):
             self.assertIn(f"oracle-factory=={VERSION}", (ROOT / nombre).read_text())
         self.assertIn("La versión publicada anterior es [0.1.0a22]", (ROOT / "README.md").read_text())
+        web = next(iter(docs_al_dia.versiones_admitidas(ROOT, VERSION) - {VERSION}), VERSION)
+        otra = "0.1.0a22" if web == VERSION else VERSION
         for nombre in ("site/index.html", "site/desde-cero.html"):
-            self.assertIn("oracle-factory==0.1.0a22", (ROOT / nombre).read_text())
-            self.assertNotIn(f"oracle-factory=={VERSION}", (ROOT / nombre).read_text())
+            pagina = (ROOT / nombre).read_text()
+            self.assertIn(f"oracle-factory=={web}", pagina)
+            self.assertNotIn(f"oracle-factory=={otra}", pagina)
         urls = []
         for pagina in (ROOT / "site").glob("*.html"):
             urls.extend(re.findall(r'github\.com/Segtem/oracle-factory/blob/([^/]+)/docs/'
                                    r'(instalacion|tutorial-buscaminas|ejemplos-cortos|colaboracion)\.md',
                                    pagina.read_text()))
         self.assertEqual({guia for _, guia in urls}, {"instalacion", "tutorial-buscaminas", "ejemplos-cortos", "colaboracion"})
-        self.assertEqual({ref for ref, _ in urls}, {"v0.1.0a22"})
+        self.assertEqual({ref for ref, _ in urls}, {f"v{web}"})
         self.assertEqual(sitio_paginas.problemas_de_documentacion(ROOT), [])
         with tempfile.TemporaryDirectory() as tmp:
             raiz = Path(tmp)
             shutil.copytree(ROOT / "site", raiz / "site")
             shutil.copytree(ROOT / "docs", raiz / "docs")
             indice = raiz / "site/documentacion.html"
-            indice.write_text(indice.read_text().replace("/blob/v0.1.0a22/docs/instalacion.md",
+            indice.write_text(indice.read_text().replace(f"/blob/v{web}/docs/instalacion.md",
                                                         "/blob/main/docs/instalacion.md", 1))
             problemas = sitio_paginas.problemas_de_documentacion(raiz)
-            self.assertTrue(any("instalacion.md debe ser" in p and "/blob/v0.1.0a22/" in p for p in problemas), problemas)
+            self.assertTrue(any("instalacion.md debe ser" in p and f"/blob/v{web}/" in p for p in problemas), problemas)
         self.assertEqual(docs_al_dia.problemas(ROOT), [])
 
     def test_ec2_wheel_instalado_en_un_entorno_aislado(self):

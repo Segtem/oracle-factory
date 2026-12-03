@@ -1,11 +1,19 @@
-# Oracle Factory 0.1.0a23 (en preparación)
+# Sin publicar
+
+# Oracle Factory 0.1.0a23
 
 La a23 reúne lo integrado desde la 0.1.0a22.
 
 - [Destino de ejemplo con Alchemy](examples/alchemy-worker/README.md) para desplegar un Worker de Cloudflare, consultar el
   commit que corre y volver al anterior. El piloto verificó el despliegue y la reversión en Cloudflare.
 - **Paquete fuente completo.** El sdist conserva el ejemplo de Alchemy con su stack, scripts y lock de npm.
-- **Documentación pública.** La web ofrece la a22 y sus guías mientras se prepara esta entrega. La extensión sigue en la versión 0.7.0.
+- **Publicada.** En PyPI como `oracle-factory==0.1.0a23` ([paquete](https://pypi.org/project/oracle-factory/0.1.0a23/))
+  y en GitHub con el tag `v0.1.0a23` sobre `93cd8f7b` y su
+  [prerelease](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a23). El wheel y el sdist tienen
+  los mismos SHA-256 en ambos servicios. La VSIX 0.7.0 de GitHub conserva el SHA-256 de la a22.
+  - Wheel `c5d2cb7dc6da8c9fd28d3963df8c5ceb62612e55e5737f3819ee3876bbc566c7`
+  - Sdist `f84b6028277c2465627286395d5c807f2a0ab4c900ff218644a354046d838f65`
+  - VSIX `010366d92033d35b0c343afbd0848d203897f5692e8a527bafa7ca122dbed045`
 
 # Oracle Factory 0.1.0a22
 

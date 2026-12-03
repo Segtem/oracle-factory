@@ -33,7 +33,7 @@ Las guías:
 
 ## Instalación
 
-Esta descripción es la de `oracle-factory==0.1.0a23`. Con `uv`:
+Esta descripción es la de `oracle-factory==0.1.0a23`. Está publicada en PyPI y en [GitHub](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a23). Con `uv`:
 
 ```bash
 uv python install 3.13
