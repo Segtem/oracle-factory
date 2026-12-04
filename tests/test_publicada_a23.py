@@ -33,9 +33,11 @@ class PublicadaA23(unittest.TestCase):
         self.assertIn(ENCABEZADO, notas)
         seccion = notas.split(ENCABEZADO, 1)[1].split("\n# Oracle Factory ", 1)[0]
         for dato in (f"**Publicada.** En PyPI como `oracle-factory=={VERSION}`",
-                     PYPI, RELEASE, f"`v{VERSION}`", "`93cd8f7b`", *HASHES):
+                     PYPI, RELEASE, f"`v{VERSION}`", "`93cd8f7b`"):
             with self.subTest(dato=dato):
                 self.assertIn(dato, seccion)
+        for nombre, sha in zip(("Wheel", "Sdist", "VSIX"), HASHES, strict=True):
+            self.assertIn(f"  - {nombre} `{sha}`", seccion.splitlines())
 
     def test_pa1_se_conserva_el_historial(self):
         notas = (ROOT / "NOTAS-DE-RELEASE.md").read_bytes()
@@ -59,9 +61,16 @@ class PublicadaA23(unittest.TestCase):
             self.assertNotIn("oracle-factory==0.1.0a22", texto)
         for nombre in ("site/colaboracion.html", "site/modos.html"):
             self.assertIn(f"Factory {VERSION}", leer(nombre))
-        self.assertIn(VSIX, leer("site/desde-cero.html"))
-        self.assertIn(VSIX, leer("docs/instalacion.md"))
-        self.assertIn(HASHES[2], leer("docs/instalacion.md"))
+        self.assertIn('href="./desde-cero.html#instalar-vsix"', leer("site/documentacion.html"))
+        paso = leer("site/desde-cero.html").split('<p id="instalar-vsix">', 1)
+        self.assertEqual(len(paso), 2, "falta el enlace directo a la instalación de VS Code")
+        extension = paso[1].split("</section>", 1)[0]
+        self.assertIn(f'href="{VSIX}"', extension)
+        self.assertIn(f"<code>{HASHES[2]}</code>", extension)
+        for nombre in ("docs/instalacion.md", "docs/tablero.md"):
+            texto = leer(nombre)
+            self.assertIn(VSIX, texto, nombre)
+            self.assertIn(HASHES[2], texto, nombre)
         self.assertEqual(sitio_paginas.problemas_de_documentacion(ROOT), [])
         self.assertEqual(docs_al_dia.problemas(ROOT), [])
 

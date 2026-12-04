@@ -104,7 +104,10 @@ class EntregaA22(unittest.TestCase):
         problemas = probador().problemas_de_las_guias("a" * 64, {"docs/tablero.md": "oracle-factory-0.6.0.vsix"})
         self.assertTrue(any("0.6.0" in p for p in problemas), problemas)
         publicada = next(iter(docs_al_dia.versiones_admitidas(ROOT, __version__) - {__version__}), __version__)
-        self.assertTrue(any(f"v{publicada}" in p for p in problemas), problemas)
+        self.assertIn(
+            f"docs/tablero.md: no descarga la VSIX desde releases/download/v{publicada}/oracle-factory-0.7.0.vsix",
+            problemas,
+        )
 
     # --- ec4: el registro --------------------------------------------------------------------------------------------------
     def test_ec4_registro_con_hashes_y_sin_sobrescribir(self):
