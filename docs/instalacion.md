@@ -42,7 +42,7 @@ Si querés seguir exponiendo los tres comandos del kit, repetí la variante con 
 
 ## Instalar el tablero de VS Code
 
-Descargá [oracle-factory-0.7.0.vsix](https://github.com/Segtem/oracle-factory/releases/download/v0.1.0a22/oracle-factory-0.7.0.vsix) de la [release v0.1.0a22](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a22). No hace falta clonar el repositorio ni tener `npm`. El SHA-256 del archivo publicado es:
+Descargá [oracle-factory-0.7.0.vsix](https://github.com/Segtem/oracle-factory/releases/download/v0.1.0a23/oracle-factory-0.7.0.vsix) de la [release v0.1.0a23](https://github.com/Segtem/oracle-factory/releases/tag/v0.1.0a23). No hace falta clonar el repositorio ni tener `npm`. El SHA-256 del archivo publicado es:
 
 ```text
 010366d92033d35b0c343afbd0848d203897f5692e8a527bafa7ca122dbed045  oracle-factory-0.7.0.vsix

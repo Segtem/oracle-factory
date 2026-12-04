@@ -7,7 +7,7 @@ el tablero escribe el comando, no lo ejecuta.
 ## Instalar la extensión
 
 Instalá primero Factory con la [guía de instalación](instalacion.md). El complemento de esta entrega está disponible como
-[VSIX de la release a22](https://github.com/Segtem/oracle-factory/releases/download/v0.1.0a22/oracle-factory-0.7.0.vsix),
+[VSIX de la release a23](https://github.com/Segtem/oracle-factory/releases/download/v0.1.0a23/oracle-factory-0.7.0.vsix),
 sin clonar el repositorio. Su SHA-256 es `010366d92033d35b0c343afbd0848d203897f5692e8a527bafa7ca122dbed045` (el mismo que dice la guía de instalación); elegí **Extensiones → … → Instalar desde VSIX…**
 en VS Code, o ejecutá desde la carpeta de descarga:
 
